@@ -336,7 +336,9 @@ fi
 VBASCRIPT="plugins/video-bug-analyzer/skills/video-bug-analysis/scripts/extract-frames.sh"
 if [[ -f "$VBASCRIPT" ]]; then
   nb="$(mktemp -d)"; mkdir -p "$nb/bin"
-  for t in bash sh python3 grep sed awk cat head tail cut tr find mktemp uname printf env ls sort wc; do
+  # dirname matters: without it the script runs `cd ""`, which bash 5.3 (ubuntu-26.04 runners) treats as
+  # an error, so `set -e` ended the script before the message this checks for. Real PATHs have it.
+  for t in bash sh python3 grep sed awk cat head tail cut dirname tr find mktemp uname printf env ls sort wc; do
     _p="$(command -v "$t" 2>/dev/null)"; [[ -n "$_p" ]] && ln -sf "$_p" "$nb/bin/$t"
   done
   : > "$nb/clip.mp4"
@@ -359,7 +361,7 @@ SPY
      && [[ ! -s "$nb/invoked.log" ]]; then
     pass "extract-frames invokes no installer/downloader without an opt-in, and names the opt-in"
   else
-    fail "extract-frames ran an installer/downloader without consent ($(tr '\n' ';' < "$nb/invoked.log"))"
+    fail "extract-frames consent check: invoked [$(tr '\n' ';' < "$nb/invoked.log")], said: ${_noff:0:200}"
   fi
   # The opt-in must actually reach the package manager (proving the gate isn't just dead code).
   : > "$nb/invoked.log"

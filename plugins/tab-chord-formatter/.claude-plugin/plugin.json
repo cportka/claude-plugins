@@ -1,6 +1,6 @@
 {
   "name": "tab-chord-formatter",
-  "version": "1.13.0",
+  "version": "1.17.1",
   "description": "Format a messy guitar tab or chord sheet into a clean, aligned layout, or render a consistent monospace PDF songbook \u2014 a deterministic cleanup script plus model judgment for chord-over-lyric alignment and section structure.",
   "author": {
     "name": "Chris Portka"

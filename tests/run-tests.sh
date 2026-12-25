@@ -233,6 +233,58 @@ PY
 done
 [[ $hooks_found -eq 1 ]] || skip "no plugin hooks to validate"
 
+# --- 4b-1. Anthropic's directory rules (1.17.1) -----------------------------------------
+# The developer portal checks each plugin FOLDER on its own and blocks one with no README there - all four
+# had none, and `claude plugin validate` never said so. scripts/directory-check.py repeats the portal's
+# rules; the broken copies prove it still notices, since a check that passes everything looks the same.
+section "Anthropic directory rules (per plugin folder)"
+DIRCHECK="scripts/directory-check.py"
+if _dc="$(python3 "$DIRCHECK" 2>&1)"; then
+  pass "every plugin folder is ready to submit: $(grep -c 'ready to submit' <<<"$_dc") of $(find plugins -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
+else
+  fail "a plugin folder would be blocked: $(grep -E 'BLOCKED|blocks:|fix first' <<<"$_dc" | tr '\n' ' ')"
+fi
+_dctmp="$(mktemp -d)"
+cp -r plugins/video-bug-analyzer "$_dctmp/plugin"
+if python3 "$DIRCHECK" "$_dctmp/plugin" >/dev/null 2>&1; then
+  pass "directory check passes an untouched copy"
+else
+  fail "directory check rejects an untouched copy"
+fi
+rm -f "$_dctmp/plugin/README.md"
+_dc="$(python3 "$DIRCHECK" "$_dctmp/plugin" 2>&1)"; _dcrc=$?
+if [[ $_dcrc -eq 1 ]] && grep -q 'no README.md in the plugin folder' <<<"$_dc"; then
+  pass "directory check blocks a plugin folder with no README"
+else
+  fail "directory check missed a missing README (rc=$_dcrc)"
+fi
+printf '# Short\n\nToo few words.\n' > "$_dctmp/plugin/README.md"
+rm -f "$_dctmp/plugin/.claude-plugin/icon.png"
+_dc="$(python3 "$DIRCHECK" "$_dctmp/plugin" 2>&1)"; _dcrc=$?
+if [[ $_dcrc -eq 1 ]] && grep -q 'words outside code blocks' <<<"$_dc" && grep -q 'no PNG at' <<<"$_dc"; then
+  pass "directory check catches a README that is too short, and a missing icon"
+else
+  fail "directory check missed a short README or a missing icon (rc=$_dcrc)"
+fi
+rm -rf "$_dctmp"
+# Each README is the listing's description and must disclose what runs. Keep the parts a reviewer looks for.
+for rd in plugins/*/README.md; do
+  if grep -q '^## What it runs\|^## What runs when a session starts' "$rd" \
+     && grep -q -- '--marketplace cportka/claude-plugins' "$rd"; then
+    pass "says how to install it and what it runs: $rd"
+  else
+    fail "README lacks the install line or a section on what it runs: $rd"
+  fi
+done
+# 1.17.1: hosted sessions skip a marketplace that a repo's settings name, so nothing may promise otherwise.
+_web="$(grep -nE 'ephemeral web sessions|so it applies in web sessions|this committed file is what loads the plugin|a web session loads the plugins on start' \
+  README.md index.html docs/INTEGRATE.md plugins/*/README.md plugins/*/skills/*/SKILL.md "$BOOTSTRAP" || true)"
+if [[ -z "$_web" ]]; then
+  pass "nothing says a committed settings file loads plugins in web sessions"
+else
+  fail "still promises web-session loading from a committed file: $_web"
+fi
+
 # --- 4b-2. CONSENT MODEL (1.15.0) — the marketplace-review invariants -------------------
 # A SessionStart hook runs unattended at every session start, so it can never obtain consent:
 # it must not escalate privileges, install software, download binaries, or write outside its own
@@ -3547,7 +3599,7 @@ else
   # nothing / mutates no git state. Capture then match (no live-pipe grep -q under pipefail).
   _pub="$(bash "$PUBLISH" 2>/dev/null || true)"
   if grep -q 'MANUAL steps' <<<"$_pub" \
-     && grep -q 'clau.de/plugin-directory-submission' <<<"$_pub" \
+     && grep -q 'claude.ai/directory/manage' <<<"$_pub" \
      && grep -q 'docs/DISTRIBUTION.md' <<<"$_pub"; then
     pass "publish.sh plan mode prints the automatable + manual checklist"
   else
@@ -3561,10 +3613,18 @@ else
     fail "publish.sh executed gated steps without --run"
   fi
   # The companion playbook exists and names the primary channel.
-  if [[ -f docs/DISTRIBUTION.md ]] && grep -q 'clau.de/plugin-directory-submission' docs/DISTRIBUTION.md; then
-    pass "docs/DISTRIBUTION.md present with the community-submission channel"
+  if [[ -f docs/DISTRIBUTION.md ]] && grep -q 'claude.ai/directory/manage' docs/DISTRIBUTION.md; then
+    pass "docs/DISTRIBUTION.md present with the directory-submission channel"
   else
     fail "docs/DISTRIBUTION.md missing or lacks the submission channel"
+  fi
+  # 1.17.1: the form the plugins went through in 2026-07 is retired, and the catalog it fed is deprecated.
+  # Nothing may send the owner back to it.
+  if grep -qE 'clau\.de/plugin-directory-submission|platform\.claude\.com/plugins/submit([^a-z]|$)' \
+       <<<"$_pub"$'\n'"$(cat docs/DISTRIBUTION.md RELEASING.md)"; then
+    fail "publish.sh / DISTRIBUTION.md / RELEASING.md still point at the retired submission form"
+  else
+    pass "nothing points at the retired submission form"
   fi
   # Diagnostics (helper-fix): the inline structural gate credits a valid marketplace.json without
   # needing the claude CLI, and --verbose emits an environment/tool report.

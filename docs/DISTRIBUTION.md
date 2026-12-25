@@ -32,8 +32,9 @@ run time (auth-gated pages / fast-moving); **[low]** = mechanism uncertain.
 
 ## 1. Automatable — run via `scripts/publish.sh` (gh CLI or curl + `GH_TOKEN`)
 
-1. **Validate first (the gate).** `claude plugin validate .` — the same check the submission pipeline
-   runs. Kebab-case plugin names are required for the claude.ai sync. **[solid]**
+1. **Validate first (the gate).** `claude plugin validate .` checks that the files are well formed, and
+   `scripts/directory-check.py` checks the directory's own rules (a README and icon in each plugin's
+   folder, a license, no odd files). **[solid]**
 2. **GitHub topics** — feed the aggregators and GitHub's own topic/search pages (Claude Code itself
    does *not* read topics — it reads `marketplace.json`). ~10 topics, e.g. `claude-code-plugin`,
    `claude-plugin`, `claude-code-marketplace`, `claude-code`, `claude-skills`, `mcp`, `anthropic`.
@@ -59,16 +60,15 @@ run time (auth-gated pages / fast-moving); **[low]** = mechanism uncertain.
 
 ## 3. External directories / registries
 
-- **Anthropic community marketplace — the primary channel.** A web form (no PR/API):
-  <https://clau.de/plugin-directory-submission> (individual authors:
-  <https://platform.claude.com/plugins/submit>). Runs an automated safety + `claude plugin validate`
-  review; on approval your plugin is pinned into `anthropics/claude-plugins-community` and the public
-  catalog syncs **nightly**. Users then `/plugin marketplace add anthropics/claude-plugins-community`
-  and install `<name>@claude-community`. **Do not open a PR** against that repo — it is a read-only
-  mirror and direct PRs are auto-closed. **[solid]** (submit each of the four plugins)
-  - The **official** directory (`claude.com/plugins`, auto-available in the client) is *curated by
-    Anthropic at their discretion* — there is no self-serve form for it. Treat inclusion as a result
-    of a high-quality repo + community traction, not a task. **[solid]**
+- **Anthropic's directory — the primary channel.** What people browse under **Plugins** in Claude; a
+  plugin added there also loads in Claude Code. Submit each of the four plugins at
+  <https://claude.ai/directory/manage> (paid plan). It validates the plugin's folder, runs a security scan,
+  and a person reads each new listing. Steps, and how to move the July 2026 submissions:
+  [RELEASING.md §5](../RELEASING.md). **[solid, 2026-12-25]**
+  - The old Console form and the `anthropics/claude-plugins-community` catalog it fed are **deprecated**.
+    Don't submit there or send people to `@claude-community`.
+  - The **official** Claude Code marketplace (`anthropics/claude-plugins-official`) is separate, and what
+    goes in it is Anthropic's choice.
 - **awesome-claude-code** (hesreallyhim, ~48k stars) — the canonical list. **Issue form only, never a
   PR** (a PR risks an interaction ban): <https://github.com/hesreallyhim/awesome-claude-code/issues/new?template=recommend-resource.yml>.
   One-line factual description, no emojis. No dedicated Plugins category — file under the closest fit

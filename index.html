@@ -92,9 +92,9 @@
 
     <main>
     <p class="lead">
-      A small marketplace of Claude Code plugins. Add it once &mdash; the plugins then work in
-      your local CLI and in ephemeral web sessions. No plugin code is copied into your repo,
-      only a marketplace reference.
+      A small marketplace of Claude Code plugins. Add it once on your computer, or to your claude.ai
+      account to have it in every session you sign in to, web included. No plugin code is copied into
+      your repo, only a marketplace reference.
     </p>
 
     <h2>Plugins</h2>
@@ -126,7 +126,7 @@
         <h3><code>repo-bootstrap</code></h3>
         <p>
           Onboard a repo to this marketplace: writes or merges <code>.claude/settings.json</code>
-          (and optional CI) so a web session loads the plugins on start. Idempotent and
+          (and optional CI) so everyone who works in the repo has the same plugins. Idempotent and
           non-clobbering. With <code>--portka-standard</code>, also installs a workflow
           <code>CLAUDE.md</code>, a git/gh permissions allowlist, and an enforced
           SemVer VERSION/CHANGELOG/README sync with a basic test suite.
@@ -157,8 +157,10 @@
 /plugin install tab-chord-formatter@portka-tools
 /plugin install repo-bootstrap@portka-tools</code></pre>
     <p>
-      For a specific repo or a fresh web session, commit a <code>.claude/settings.json</code>
-      that references the marketplace (or let <code>repo-bootstrap</code> write it). See the
+      For web sessions, add it to your account instead: on claude.ai, open <strong>Plugins</strong>,
+      then <strong>Add</strong>, then <strong>Add marketplace</strong>, and enter
+      <code>cportka/claude-plugins</code>. To give everyone in a repo the same plugins, commit a
+      <code>.claude/settings.json</code> (<code>repo-bootstrap</code> can write it). See the
       <a href="https://github.com/cportka/claude-plugins#readme">README</a> and
       <a href="https://github.com/cportka/claude-plugins/blob/main/docs/INTEGRATE.md">INTEGRATE.md</a>.
     </p>

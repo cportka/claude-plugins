@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><!-- a D chord on six strings, the way tab is read: high E on top, nut on the left -->
+  <rect width="1024" height="1024" fill="#6a3517"/>
+  <g stroke="#a8683d" stroke-width="16"><path d="M400 192V832"/><path d="M600 192V832"/><path d="M800 192V832"/></g>
+  <path d="M200 178V846" stroke="#f7e6d3" stroke-width="44" stroke-linecap="round"/>
+  <g stroke="#f7e6d3" stroke-linecap="round">
+    <path d="M200 212H900" stroke-width="12"/><path d="M200 332H900" stroke-width="15"/><path d="M200 452H900" stroke-width="18"/>
+    <path d="M200 572H900" stroke-width="22"/><path d="M200 692H900" stroke-width="26"/><path d="M200 812H900" stroke-width="30"/>
+  </g>
+  <g fill="#ffd23f" stroke="#6a3517" stroke-width="14"><circle cx="500" cy="212" r="66"/><circle cx="700" cy="332" r="66"/><circle cx="500" cy="452" r="66"/></g>
+</svg>

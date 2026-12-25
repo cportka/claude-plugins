@@ -21,7 +21,8 @@ printed output — a human-authored write isn't classifier-gated.
 Add **`--portka-standard`** to also install the Portka standard setup — a workflow `CLAUDE.md`
 (branch per change, tests + CI, merge on green), permissions allow/deny rules matched to the loop, and an enforced
 SemVer `VERSION`/`CHANGELOG`/`README` sync with a basic `tests/run-tests.sh` — across `--scope`
-`user`|`project`|`both` (default `both`). Commit the project files so they apply in web sessions.
+`user`|`project`|`both` (default `both`). Commit the project files: `CLAUDE.md` and the deny rules reach
+web sessions too, the allow rules don't.
 
 **Option B — by hand.** Create `.claude/settings.json` in the repo root:
 
@@ -41,17 +42,20 @@ Add more plugins as extra `enabledPlugins` rows (e.g. `"repo-bootstrap@portka-to
 This is the step people miss: **`.claude/settings.json` is read only at session start.**
 Enabling a plugin mid-session does **not** surface its skill.
 
-1. **Commit** `.claude/settings.json` (web/remote sessions clone the repo fresh).
-2. **Start a new session** (web) or `/clear`; on the CLI, run `/plugin marketplace add
-   cportka/claude-plugins` then `/plugin install video-bug-analyzer@portka-tools` (update
-   later with `/plugin marketplace update portka-tools`).
-3. The new session fetches the marketplace, enables the plugin, and the SessionStart hook
-   tries to pre-install `ffmpeg`.
+1. **Commit** `.claude/settings.json`.
+2. **On a computer:** start a new session in the repo and trust the folder, then install the plugin
+   once: `claude plugin install video-bug-analyzer@portka-tools --scope project`. Update it later with
+   `claude plugin update video-bug-analyzer@portka-tools`.
+3. **In web sessions (claude.ai/code):** the committed file isn't enough. They never show the trust
+   prompt that adding a marketplace takes, so they
+   [skip the one a repo names](https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup).
+   Add it to your account once instead: on claude.ai, **Plugins → Add → Add marketplace →
+   `cportka/claude-plugins`**, then add the plugins you want and start a new session.
+4. The plugin's SessionStart hook checks for `ffmpeg` and says if it's missing. It installs nothing.
 
 ## 3. ffmpeg install & permissions — read this
 
-The method needs `ffmpeg`. The plugin tries `apt → brew → a static GitHub build`, **but two
-things commonly stop a silent install in a sandbox:**
+The method needs `ffmpeg`, and the plugin won't install it unless you say so:
 
 - **Nothing installs itself (1.15.0).** The plugin never runs a package manager, never uses
   `sudo`, and never downloads a binary on its own. Install ffmpeg yourself (`sudo apt-get install
@@ -101,7 +105,7 @@ S=plugins/video-bug-analyzer/skills/video-bug-analysis/scripts/extract-frames.sh
 | :-- | :-- |
 | `ffmpeg not found` | The script reports and stops — it installs nothing on its own. Install ffmpeg yourself, or re-run with `VBA_ALLOW_INSTALL=1` (package manager) or `VBA_ALLOW_DOWNLOAD=1` (verified static build). If the network is locked down, give Claude a **still screenshot** of the bad moment — no ffmpeg needed. |
 | `ffprobe` missing though ffmpeg works | An ffmpeg-only PATH (npm `ffmpeg-static`). `--probe`/`--list-scenes`/`--pacing`/`--stutter` need ffprobe — install a distro package, which ships both. |
-| Deprecation warnings / scene mode misbehaves | Fixed in ≥ 0.2.2 (`-fps_mode` on modern ffmpeg). `/plugin marketplace update portka-tools` or re-fetch in a fresh session. |
+| Deprecation warnings / scene mode misbehaves | Fixed in ≥ 0.2.2 (`-fps_mode` on modern ffmpeg). `claude plugin update video-bug-analyzer@portka-tools` or re-fetch in a fresh session. |
 | Scene mode writes 0 frames | Lower the threshold (`--scene 0.05`) or go dense (`--fps 4`). |
 | Too many frames / token blowup | Use `--fps 2 --contact` for the overview, then `--timestamps` to zoom. |
 

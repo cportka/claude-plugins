@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><!-- a contact sheet, with the one bad frame knocked out of line -->
+  <rect width="1024" height="1024" fill="#2b3080"/>
+  <g fill="#b4baf7">
+    <rect x="150" y="222" width="216" height="164" rx="22"/><rect x="404" y="222" width="216" height="164" rx="22"/><rect x="658" y="222" width="216" height="164" rx="22"/>
+    <rect x="150" y="430" width="216" height="164" rx="22"/><rect x="658" y="430" width="216" height="164" rx="22"/>
+    <rect x="150" y="638" width="216" height="164" rx="22"/><rect x="404" y="638" width="216" height="164" rx="22"/><rect x="658" y="638" width="216" height="164" rx="22"/>
+  </g>
+  <rect x="384" y="415" width="256" height="194" rx="26" fill="#ffd23f" stroke="#2b3080" stroke-width="26" transform="rotate(-13 512 512)"/>
+</svg>

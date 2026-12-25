@@ -42,8 +42,8 @@ These plugins are local Claude Code tools (shell + Python scripts). The security
   an unintended command.
 - **Argument / path injection** — a filename, ROI, URL, or flag value that escapes the intended
   quoting into a shell, `ffmpeg`, or `python` call.
-- **Supply chain** — `video-bug-analyzer` can download an `ffmpeg` static build when `ffmpeg` is
-  missing and the environment permits it; issues with that install path are in scope.
+- **Supply chain** — `video-bug-analyzer` can download an `ffmpeg` static build when you opt in with
+  `VBA_ALLOW_DOWNLOAD=1`; issues with that install path are in scope.
 
 **Out of scope:** vulnerabilities in the third-party tools themselves (`ffmpeg`, `tesseract`,
 headless Chromium, `curl`, `python`) — report those upstream; anything that requires an

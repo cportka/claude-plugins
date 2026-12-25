@@ -3,9 +3,12 @@
 # bootstrap-repo.sh — set up a repository to use Claude Code plugins from a marketplace.
 #
 # Writes (or merges into) .claude/settings.json so a marketplace is known and the chosen
-# plugins are enabled — which is what makes plugins load in ephemeral Claude Code web
-# sessions, where ~/.claude does not persist. Optionally drops a GitHub Actions workflow
-# that runs your test script.
+# plugins are enabled for everyone who works in the repo on their own computer. Optionally
+# drops a GitHub Actions workflow that runs your test script.
+#
+# Web sessions (claude.ai/code) need one more thing (1.17.1): they never show the trust prompt
+# that adding a marketplace takes, so they skip the one a repo names. Add it to your account
+# once instead: claude.ai > Plugins > Add > Add marketplace.
 #
 # Usage:
 #   bootstrap-repo.sh [--plugin <name>]... [--marketplace-name <name>]
@@ -1567,5 +1570,7 @@ fi
 if [[ -n "$DRY_RUN" ]]; then
   echo "Done (dry-run — nothing was written). Re-run without --dry-run to apply."
 else
-  echo "Done. Commit .claude/settings.json (and any workflow) so it applies in web sessions."
+  echo "Done. Commit .claude/settings.json (and any workflow) so everyone who works in the repo gets it."
+  echo "Web sessions (claude.ai/code) can't add a marketplace from a repo's settings. For those, add it to"
+  echo "your account once: claude.ai > Plugins > Add > Add marketplace > ${MARKET_REPO}"
 fi

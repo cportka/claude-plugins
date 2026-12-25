@@ -9,7 +9,8 @@ sharp edges that will otherwise cost you an hour each. Written at repo version *
 
 A [Claude Code plugin **marketplace**](https://code.claude.com/docs) named **`portka-tools`**,
 serving four plugins. Users add it with `/plugin marketplace add cportka/claude-plugins` and
-install plugins by name; a committed `.claude/settings.json` does the same for web sessions.
+install plugins by name; on claude.ai, adding the marketplace to an account does the same for web
+sessions.
 
 | Piece | Where | What it is |
 | :-- | :-- | :-- |
@@ -115,16 +116,16 @@ hard way — see the issue numbers in comments):
 
 - **`IMPROVEMENTS.md`** — the forward-looking roadmap; every deferred triage item lands here with
   its issue number. Shipped history lives only in `CHANGELOG.md`.
-- **`RELEASING.md`** — release + tagging mechanics, and the community-submission process
-  (Anthropic's directory pins a SHA but re-syncs from `main` nightly, so merged work flows out on
-  its own; submissions are per-plugin subdirectory links).
+- **`RELEASING.md`** — release + tagging mechanics, and how to list the plugins in Anthropic's directory
+  (one submission per plugin folder at claude.ai/directory/manage; the directory then finds and scans
+  merges to `main` on its own).
 - **`docs/DISTRIBUTION.md` + `scripts/publish.sh`** — the discovery playbook (topics, description,
-  Pages, community catalog, announcements).
+  Pages, Anthropic's directory, announcements).
 - **`docs/INTEGRATE.md`** — the portable "enable these plugins in another repo" guide.
 - **`PRIVACY.md` / `SECURITY.md` / `.well-known/security.txt`** — posture: local-only scripts, no
   data collection; vulnerabilities via GitHub private reporting.
 
-## State at handoff (refreshed each release — this stamp: 1.17.0, 2026-12-24)
+## State at handoff (refreshed each release — this stamp: 1.17.1, 2026-12-25)
 
 - Versions: the README header + plugin table and each `plugins/*/.claude-plugin/plugin.json` are
   the live source of truth (per-plugin versions diverge by design). Suite size/green-ness: run
@@ -143,9 +144,14 @@ hard way — see the issue numbers in comments):
   the block: the BEGIN/END marker text and the suite-asserted phrases must survive any rewrite.
 - **After every merge that bumps a plugin, run `scripts/verify-live.sh`** — it checks the raw files
   GitHub serves, does a clean `claude plugin install` of every plugin in a throwaway HOME (version,
-  byte-identical files, scripts run), and reports whether `anthropics/claude-plugins-community`
-  lists us yet. As of this stamp the community catalog does not list any portka-tools plugin
-  (submitted via the form 2026-07; approval/nightly sync is Anthropic's side). The buildwithclaude
+  byte-identical files, scripts run).
+- **Anthropic's directory lists none of our plugins yet.** They were submitted in 2026-07 through a form
+  that has since been retired, into a catalog that is now deprecated. Moving them is the owner's step:
+  RELEASING.md §5. `scripts/directory-check.py` (in CI) keeps every plugin folder ready to submit: its own
+  README, icon and license, since that folder is all the directory looks at.
+- **Web sessions don't load plugins from a committed `.claude/settings.json`** (they can't add a
+  marketplace a repo names). They do load what's on the user's claude.ai account. 1.17.1 corrected every
+  place that said otherwise; don't reintroduce it. The buildwithclaude
   kit (`submissions/buildwithclaude/`) carries a manifest copy whose version the suite keeps in
   step with video-bug-analyzer.
 

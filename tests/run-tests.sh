@@ -3076,6 +3076,28 @@ else
   fail "evaluate-site.sh not found: $EVAL"
 fi
 
+# --- 11c. accessibility dimension (#122) -----------------------------------------------
+# a11y-check.py applies a page's own CSS to its HTML, so its tests are Python (tests/a11y/): the CSS
+# engine against answers recorded from a real Chromium, every rule, and evaluate-site.sh end to end.
+# Each test is one PASS/FAIL here; a crash or a short run can't read as green.
+section "accessibility dimension (#122)"
+if command -v python3 >/dev/null 2>&1; then
+  _ay_out="$(python3 tests/a11y/test_a11y.py --tsv 2>/tmp/a11y-tests.$$.err)"; _ay_rc=$?
+  _ay_n=0
+  while IFS=$'\t' read -r _ay_st _ay_name; do
+    [[ -n "$_ay_name" ]] || continue
+    _ay_n=$((_ay_n + 1))
+    if [[ "$_ay_st" == pass ]]; then pass "a11y $_ay_name"; else fail "a11y $_ay_name"; fi
+  done <<<"$_ay_out"
+  if [[ "$_ay_rc" -ne 0 || "$_ay_n" -lt 50 ]]; then
+    tail -40 "/tmp/a11y-tests.$$.err"
+    fail "accessibility tests: $_ay_n ran, exit $_ay_rc (details above)"
+  fi
+  rm -f "/tmp/a11y-tests.$$.err"
+else
+  skip "python3 not installed (accessibility tests)"
+fi
+
 # --- 12. ffmpeg static fallback wired -------------------------------------------------
 section "ffmpeg static fallback"
 # the static download now lives ONLY in extract-frames.sh (the hook defers it to

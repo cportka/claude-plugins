@@ -5,6 +5,49 @@ All notable changes to this repository are documented here. The format is based 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Every pull request bumps the
 version and adds an entry below.
 
+## [1.17.0] - 2026-12-24
+
+**`app-website-evaluator` scores accessibility** — the biggest gap in #122, where a page graded 98/100
+with nine colour pairs under WCAG AA, 25 links to nowhere and an unlabelled field.
+**app-website-evaluator → 1.17.0**; the other plugins are unchanged. MINOR.
+
+> **Scores from before 1.17.0 aren't comparable.** Accessibility now carries 15% of the overall. The other
+> seven weights were scaled by 0.85, so how they compare with one another is unchanged.
+
+### Added (app-website-evaluator → 1.17.0, #122)
+- **An Accessibility dimension**, in every mode. A new bundled script, `a11y-check.py` (Python standard
+  library, no browser), builds a tree from the HTML and applies the page's own CSS to it — specificity,
+  `@layer`, nesting, custom properties, media queries, `calc()`, `oklch()`, `color-mix()` — then
+  measures the **contrast of real text** against what is painted behind it, on desktop and phone layouts
+  and in dark mode when the CSS has one. Each failing colour pair is its own FAIL with the ratio, both
+  colours, a count and line numbers.
+- It also checks labels, button/link/iframe names, `alt`, links to a missing `#id`, `href="#"` stubs,
+  blocked zoom, `lang`, heading order, `<main>`, focus outlines, motion, links marked by colour alone,
+  `aria-label`s that leave out the visible words, captions, table headers, and more.
+- **It says "can't tell" instead of guessing** — text over a photo or a mixed gradient, a fixed header, a
+  stylesheet that isn't available. A page built by script is left unscored and the grade starred.
+- **`--css <file>`** (repeatable) for `--html` mode. `--url` fetches the page's stylesheets itself;
+  `--dir` reads them from disk.
+- **"The average hides an F."** When a dimension fails, the scorecard says so under the overall grade
+  (`overall.failing` in `--json`).
+
+### Fixed (app-website-evaluator → 1.17.0, #122)
+- **Performance advice no longer fights your CSP.** Inlining critical CSS, or an inline `onload` font swap,
+  was recommended even when the page's own policy blocks inline code and had just been credited for it.
+  The advice now fits the policy: one same-origin stylesheet is a note rather than a warning, and hashes
+  are suggested instead of `'unsafe-inline'`.
+
+### Changed
+- `html lang` is scored under Accessibility rather than Brand assets.
+- The marketplace page passes its own new check: readable code comments, a `<main>`, underlined links.
+
+### Verification
+- Computed styles match Chromium's for every element of 21 live sites, plus Bootstrap 5, Tailwind 4 and
+  Pico pages (about 45,000 values). Where the script settles on a solid background colour, it matched the
+  painted pixels in all 1,609 cases. Against axe-core 4.14 on the same pages it found every failing
+  colour pair but one, which sits at 4.49:1.
+- 57 tests, plus 44 deliberate breakages of the new code, all caught.
+
 ## [1.16.1] - 2026-10-15
 
 Triage of #128, a field report from a 27-PR static-site build under the Portka standard, plus its two
@@ -1944,6 +1987,7 @@ Polish only — no behavior changes.
 - `validate` GitHub Actions workflow that runs the test runner with `ffmpeg` and
   `shellcheck` installed.
 
+[1.17.0]: https://github.com/cportka/claude-plugins/releases/tag/v1.17.0
 [1.16.1]: https://github.com/cportka/claude-plugins/releases/tag/v1.16.1
 [1.16.0]: https://github.com/cportka/claude-plugins/releases/tag/v1.16.0
 [1.15.1]: https://github.com/cportka/claude-plugins/releases/tag/v1.15.1

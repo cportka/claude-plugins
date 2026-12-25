@@ -15,10 +15,10 @@ install plugins by name; a committed `.claude/settings.json` does the same for w
 | :-- | :-- | :-- |
 | Marketplace catalog | `.claude-plugin/marketplace.json` | The four plugin entries; `source` paths are relative (`./plugins/<name>`) |
 | `video-bug-analyzer` | `plugins/video-bug-analyzer/` | `extract-frames.sh` (largest script; `wc -l` for the current size) — frame extraction + ~20 analysis modes over ffmpeg/ffprobe/python3 |
-| `app-website-evaluator` | `plugins/app-website-evaluator/` | `evaluate-site.sh` — coverage-honest site scorecard (url / dir / html / hybrid inputs) |
+| `app-website-evaluator` | `plugins/app-website-evaluator/` | `evaluate-site.sh` — coverage-honest site scorecard (url / dir / html / hybrid inputs); `a11y-check.py` — its Accessibility dimension, a small HTML + CSS engine that measures text contrast (stdlib only, also runs alone) |
 | `repo-bootstrap` | `plugins/repo-bootstrap/` | `bootstrap-repo.sh` — onboards a repo to this marketplace and/or the Portka standard |
 | `tab-chord-formatter` | `plugins/tab-chord-formatter/` | `format-tab.py` — deterministic tab/chord cleanup + PDF songbook (headless Chromium) |
-| Test suite | `tests/run-tests.sh` | ONE self-contained runner — manifests, version sync, per-script behavior, ffmpeg e2e |
+| Test suite | `tests/run-tests.sh` | ONE self-contained runner — manifests, version sync, per-script behavior, ffmpeg e2e. It also tallies `tests/a11y/test_a11y.py` (runs alone too), which checks the CSS engine against answers recorded from a real Chromium |
 | CI | `.github/workflows/validate.yml` | Runs the suite + a `version-bump-guard` job on every push/PR |
 | Site | `index.html` (+ `assets/`, GitHub Pages) | The marketplace's public page; the suite dogfoods the evaluator against it |
 
@@ -124,14 +124,15 @@ hard way — see the issue numbers in comments):
 - **`PRIVACY.md` / `SECURITY.md` / `.well-known/security.txt`** — posture: local-only scripts, no
   data collection; vulnerabilities via GitHub private reporting.
 
-## State at handoff (refreshed each release — this stamp: 1.16.1, 2026-10-15)
+## State at handoff (refreshed each release — this stamp: 1.17.0, 2026-12-24)
 
 - Versions: the README header + plugin table and each `plugins/*/.claude-plugin/plugin.json` are
   the live source of truth (per-plugin versions diverge by design). Suite size/green-ness: run
   `bash tests/run-tests.sh`; CI mirrors it.
-- All feedback issues through #128 triaged (#122 and parts of #128 deferred — see IMPROVEMENTS.md);
+- All feedback issues through #128 triaged (#122's accessibility gap and CSP contradiction shipped in
+  1.17.0; its screenshot-fidelity ask and parts of #128 stay deferred — see IMPROVEMENTS.md);
   deferred items live in `IMPROVEMENTS.md` with issue numbers. Tags/GitHub Releases are the human's
-  manual step and may lag main — that's expected (latest tag at this stamp: v1.16.0). The
+  manual step and may lag main — that's expected (latest tag at this stamp: v1.16.1). The
   marketplace installs from `main`, so merged code is live before any tag. The version-bump-guard
   treats a plugin version as released once ANY `v*` tag's tree carries it (tags are repo releases;
   plugin versions diverge), and only then demands a bump.

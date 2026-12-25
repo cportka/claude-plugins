@@ -64,7 +64,7 @@
     {
       "name": "app-website-evaluator",
       "source": "./plugins/app-website-evaluator",
-      "description": "Audit an app or website into a standardized, coverage-honest scorecard (per-dimension 0-100 + letter grade, weighted overall, --json) from a live --url, a local --dir build, or pre-fetched --html \u2014 SEO, crawlability, AI-readiness, social, security, performance, growth.",
+      "description": "Audit an app or website into a standardized, coverage-honest scorecard (per-dimension 0-100 + letter grade, weighted overall, --json) from a live --url, a local --dir build, or pre-fetched --html \u2014 accessibility (text contrast computed from the page's own CSS, labels, dead links), SEO, crawlability, AI-readiness, social, security, performance, growth.",
       "category": "analysis",
       "tags": [
         "seo",
@@ -73,6 +73,7 @@
         "growth",
         "performance",
         "accessibility",
+        "wcag",
         "scorecard"
       ],
       "homepage": "https://github.com/cportka/claude-plugins/tree/main/plugins/app-website-evaluator",
@@ -85,6 +86,8 @@
         "evaluation",
         "growth",
         "accessibility",
+        "wcag",
+        "contrast",
         "performance",
         "robots-txt",
         "open-graph",

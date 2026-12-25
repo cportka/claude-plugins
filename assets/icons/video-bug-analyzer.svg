@@ -5,5 +5,5 @@
     <rect x="150" y="430" width="216" height="164" rx="22"/><rect x="658" y="430" width="216" height="164" rx="22"/>
     <rect x="150" y="638" width="216" height="164" rx="22"/><rect x="404" y="638" width="216" height="164" rx="22"/><rect x="658" y="638" width="216" height="164" rx="22"/>
   </g>
-  <rect x="384" y="415" width="256" height="194" rx="26" fill="#ffd23f" stroke="#2b3080" stroke-width="26" transform="rotate(-13 512 512)"/>
+  <rect x="397" y="425" width="230" height="174" rx="23" fill="#ffd23f" transform="rotate(-13 512 512)"/>
 </svg>

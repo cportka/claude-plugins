@@ -8,7 +8,7 @@
 ## Plugins
 
 - [video-bug-analyzer](https://github.com/cportka/claude-plugins/tree/main/plugins/video-bug-analyzer): Analyze a screen recording — extract frames (contact sheet, scene cuts, per-timestamp zoom, before/after strips) and reason over them, plus analysis modes (black-screen detection, ROI OCR, feature measurement, palette, cross-clip diff/compare, cadence, motion, saturation). Needs ffmpeg.
-- [app-website-evaluator](https://github.com/cportka/claude-plugins/tree/main/plugins/app-website-evaluator): Evaluate an app/website — SEO, crawlability, AI-readiness (llms.txt), social/sharing assets, security, performance, and growth — tailored to the site's type and community.
+- [app-website-evaluator](https://github.com/cportka/claude-plugins/tree/main/plugins/app-website-evaluator): Evaluate an app/website — accessibility (WCAG text contrast computed from the page's own CSS, labels, dead links), SEO, crawlability, AI-readiness (llms.txt), social/sharing assets, security, performance, and growth — tailored to the site's type and community.
 - [repo-bootstrap](https://github.com/cportka/claude-plugins/tree/main/plugins/repo-bootstrap): Onboard a repo to a marketplace by safely merging `.claude/settings.json` (+ optional CI), with `--list`/`--dry-run` and a one-paste `/plugin` CLI fallback.
 
 ## Docs

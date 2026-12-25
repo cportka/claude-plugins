@@ -225,20 +225,9 @@ form and are triaged into the items below.
 
 ## app-website-evaluator
 
-**Next round — the #122 field report (a full Figma→Pages build).** Recorded here so the 1.15.0
-consent release stayed focused; these are the top of the queue, roughly in value order:
+**Next round — what's left of the #122 field report.** The accessibility dimension and the CSP ↔
+critical-CSS contradiction shipped in 1.17.0.
 
-- **An Accessibility dimension (~15% weight) — the primary gap.** A site scored 98/100 while
-  carrying nine WCAG AA contrast failures, 25 broken in-page anchors, unlabelled inputs and a
-  heading-order break. Almost all of it is statically detectable from source the evaluator already
-  parses: missing `alt`, inputs with no label/`aria-label`, `href="#foo"` with no matching `id`,
-  missing `html lang`, heading-level skips, multiple `<h1>`, and **computed contrast** from CSS
-  custom properties (the reporter hand-wrote ~120 lines of Python to do exactly this). Scoring it
-  changes every existing grade, so it needs the coverage-star treatment and a CHANGELOG callout.
-- **The CSP ↔ critical-CSS contradiction.** The perf check recommends inlining critical CSS while
-  the security check rewards a `style-src 'self'` CSP with no `'unsafe-inline'` — following one
-  advice guts the other. Soften/reframe the render-blocking warning when the page's own CSP forbids
-  inline styles, and mention the hash-based alternative instead.
 - **Design-fidelity / screenshot verification** (`--screenshots`, or a separate
   `design-port-verifier` plugin): render N viewport×state combinations headlessly and fail on
   console errors. The reporter's hand-rolled version caught a strict CSP silently blocking an inline
@@ -257,11 +246,15 @@ consent release stayed focused; these are the top of the queue, roughly in value
   (invalid → FAIL) and credits rich schema types (FAQPage/Review/Article/HowTo) — real AEO signals.
 
 **Weaknesses / ideas (not yet built)**
-- HTML checks are grep-heuristic (best-effort), not a DOM parse; a JS-rendered SPA can hide content
+- HTML checks outside Accessibility are grep-heuristic (best-effort), not a DOM parse; a JS-rendered SPA can hide content
   from a simple fetch — note it and prefer the built/SSR output or repo.
 - No real Core Web Vitals / Lighthouse run (points the user there); could integrate if a headless
-  browser is available (Chromium now ships for the tab PDF — reuse it). No automated link-check or
-  a11y contrast scan yet. Dimension **weights are fixed**; could auto-tune them by site type.
+  browser is available (Chromium now ships for the tab PDF — reuse it). No automated link-check of
+  *outbound* links yet. Dimension **weights are fixed**; could auto-tune them by site type.
+- **What `a11y-check.py` can't see** (1.17.0): text over photos, tints laid over a box, and anything a
+  script adds are reported as "can't tell". Not modelled: `@container` and `@scope` rules, hover/focus
+  colours, `::placeholder` contrast, control borders (WCAG 1.4.11), `filter`. It reads the one main page,
+  like the rest of the evaluator. A browser run (axe) still sees more; the point is that this needs nothing.
 - **Sitemap freshness** (#63's remaining ask): the sitemap check is presence-only; could parse
   `<lastmod>` recency and reward a fresh sitemap as an AI-readiness/crawlability signal.
 - **"Snippet-hijack" check** (#91): Google's live snippet can ignore a present, passing meta

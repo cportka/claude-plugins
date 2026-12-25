@@ -4,14 +4,15 @@
 #
 # Scans either a live URL (needs curl) or a local built site / repo directory, and prints a
 # PASS/WARN/FAIL/INFO checklist across crawlability, SEO, social/sharing, brand assets,
-# AI-readiness, security (URL mode), and performance hints. It is a *starting point* for the
+# AI-readiness, security (URL mode), performance hints, and accessibility (including computed text
+# contrast, via a11y-check.py beside this script). It is a *starting point* for the
 # app-evaluation skill — heuristic and best-effort, not a verdict. Read robots.txt, the sitemap,
 # the page <head>, and the source for the real story.
 #
 # Usage:
 #   evaluate-site.sh --url <https://example.com>
 #   evaluate-site.sh --dir <path-to-built-site-or-repo>
-#   evaluate-site.sh --html page.html [--headers resp-headers.txt]   # analyze already-fetched HTML
+#   evaluate-site.sh --html page.html [--headers resp-headers.txt] [--css site.css]   # already-fetched
 #   curl -sSL <url> | evaluate-site.sh --html -                      # ...or from stdin
 #   evaluate-site.sh --url <url> --html page.html   # HYBRID: your HTML + live origin probes (#91)
 #   evaluate-site.sh --url <url> --dry-run     # print what it would fetch, no network
@@ -28,6 +29,8 @@
 #   --headers <f|-> Response headers to feed the Security header checks in --html mode. The exact
 #                  fetch this script uses (its UA often passes filters a bare curl doesn't):
 #                    curl -sSI --max-time 20 -A "Mozilla/5.0 (compatible; portka-app-evaluator/1.0)" <url>
+#   --css <file>   A stylesheet that goes with --html (repeatable), so text contrast can be measured.
+#                  Not needed when the CSS sits beside the HTML file, or with --url / --dir (#122).
 #   --dry-run      Print the requests/files that would be checked, without doing network I/O.
 #   --json         Emit a machine-readable JSON scorecard on stdout (human report -> stderr).
 #   -h, --help     Show this help.
@@ -45,6 +48,7 @@ URL=""
 DIR=""
 HTMLIN=""
 HEADIN=""
+CSSIN=()
 DRY_RUN=""
 JSON=""
 
@@ -56,6 +60,7 @@ while [[ $# -gt 0 ]]; do
     --dir) DIR="${2:-}"; shift 2 ;;
     --html) HTMLIN="${2:-}"; shift 2 ;;
     --headers) HEADIN="${2:-}"; shift 2 ;;
+    --css) CSSIN+=("${2:-}"); shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
     --json) JSON=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -82,6 +87,13 @@ if [[ -n "$HEADIN" && -n "$URL" ]]; then
   echo "Error: --headers can't combine with --url (--url fetches the live headers itself)." >&2
   exit 2
 fi
+if [[ ${#CSSIN[@]} -gt 0 && -z "$HTMLIN" ]]; then
+  echo "Error: --css is only meaningful with --html (--url and --dir find the page's stylesheets)." >&2
+  exit 2
+fi
+for _c in ${CSSIN[@]+"${CSSIN[@]}"}; do      # the ${a[@]+...} form: bash 3.2 errors on an empty array under set -u
+  [[ -f "$_c" ]] || { echo "Error: --css file not found: $_c" >&2; exit 2; }
+done
 if [[ "$HTMLIN" == "-" && "$HEADIN" == "-" ]]; then
   echo "Error: --html - and --headers - can't both read stdin; put one in a file." >&2
   exit 2
@@ -116,15 +128,18 @@ info() { printf '  \033[36mINFO\033[0m  %s\n' "$1" >&"$RFD"; _rec info "$1"; }
 # CAUTION: these case keys must BYTE-MATCH the sec "..." labels below — a renamed dimension
 # silently falls to the `*` default (10) and desyncs the published weights. The test suite
 # cross-checks every sec() label against this table, so a rename fails CI, not a user's scorecard.
+# 1.17.0 (#122): Accessibility joined at 15; the other seven were scaled by 0.85, so how they compare
+# with one another is unchanged.
 weight_for() {
   case "$1" in
-    "Crawlability / indexing")  echo 15 ;;
-    "SEO")                      echo 20 ;;
-    "Social / sharing")         echo 12 ;;
-    "Brand assets / standards") echo 13 ;;
-    "AI-readiness")             echo 10 ;;
-    "Security / hygiene")       echo 18 ;;
-    "Performance / load (hints)") echo 12 ;;
+    "Crawlability / indexing")  echo 13 ;;
+    "SEO")                      echo 17 ;;
+    "Social / sharing")         echo 10 ;;
+    "Brand assets / standards") echo 11 ;;
+    "AI-readiness")             echo 9 ;;
+    "Security / hygiene")       echo 15 ;;
+    "Performance / load (hints)") echo 10 ;;
+    "Accessibility")            echo 15 ;;
     *)                          echo 10 ;;
   esac
 }
@@ -157,6 +172,7 @@ if [[ -n "$DRY_RUN" ]]; then
     else
       echo "  curl -fsSL $URL                 # page HTML"
     fi
+    echo "  curl -fsSL <each stylesheet the page links>    # to measure text contrast"
     echo "  curl -sSI  $URL                 # response headers (HTTPS, security)"
     echo "  curl -fsS  ${URL%/}/robots.txt"
     echo "  curl -fsS  ${URL%/}/sitemap.xml"
@@ -405,7 +421,6 @@ if [[ -n "$HTML" ]]; then
   htest '<link[^>]+rel=["'"'"']?[^"'"'"'>]*icon' ok "favicon link present"     warn "no favicon <link> — add a favicon set"
   htest 'apple-touch-icon'                        ok "apple-touch-icon present" warn "no apple-touch-icon — iOS home-screen icon"
   htest '<link[^>]+rel=["'"'"']?manifest'         ok "web app manifest linked"  info "no web app manifest (fine for simple sites; needed for installable PWAs)"
-  htest '<html[^>]+lang='                         ok "html lang set"            warn "no <html lang> — hurts a11y and SEO"
   htest '<meta[^>]+name=["'"'"']?viewport'        ok "viewport meta present"    bad  "no viewport meta — not mobile-friendly"
   htest '<meta[^>]+name=["'"'"']?theme-color'      ok "theme-color set"          info "no theme-color meta — sets the browser/PWA chrome colour"
 fi
@@ -601,6 +616,19 @@ case "$(root_has .well-known/security.txt)" in
   *)   info "security.txt: could not determine (need --url or --dir)" ;;
 esac
 
+# csp_allows_inline <style|script>: does the page's own CSP (if any) let inline code of that kind run?
+# A directive falls back to default-src only when it is absent. A nonce or hash makes browsers ignore
+# 'unsafe-inline', so a policy carrying one blocks plain inline code too. No CSP = allowed.
+csp_allows_inline() {
+  local d
+  [[ -n "${_csplc:-}" ]] || return 0
+  d="$(grep -oE "(^|[;[:space:]\"'])$1-src[[:space:]][^;\"]*" <<<"$_csplc" | head -1 || true)"
+  [[ -n "$d" ]] || d="$(grep -oE "default-src[[:space:]][^;\"]*" <<<"$_csplc" | head -1 || true)"
+  [[ -n "$d" ]] || return 0
+  grep -qE "'(nonce|sha256|sha384|sha512)-" <<<"$d" && return 1
+  grep -q "'unsafe-inline'" <<<"$d"
+}
+
 # --- Performance hints (heuristic) ----------------------------------------------------
 sec "Performance / load (hints)"
 if [[ -n "$HTML" ]]; then
@@ -652,16 +680,65 @@ if [[ -n "$HTML" ]]; then
       _xcss="$(grep -iE 'href=["'"'"']?(https?:)?//' <<<"$_block_css" || true)"
       if [[ -n "$_xcss" ]]; then
         _nxc="$(grep -c . <<<"$_xcss")"
-        warn "$_nxc cross-origin render-blocking stylesheet(s) (e.g. web fonts) — each adds DNS+TLS+fetch to first paint; self-host or preconnect + swap in via media=\"print\" onload"
+        # The usual cures are inline code: an onload="" swap, or critical CSS in a <style>. When this
+        # page's own CSP blocks those, recommending them asks for a weaker policy (#122).
+        if csp_allows_inline script; then
+          warn "$_nxc cross-origin render-blocking stylesheet(s) (e.g. web fonts) — each adds DNS+TLS+fetch to first paint; self-host or preconnect + swap in via media=\"print\" onload"
+        else
+          warn "$_nxc cross-origin render-blocking stylesheet(s) (e.g. web fonts) — each adds DNS+TLS+fetch to first paint; self-host them (your CSP blocks the inline onload swap, so don't loosen it for that)"
+        fi
       else
         _nbc="$(grep -c . <<<"$_block_css")"
-        warn "$_nbc render-blocking stylesheet(s) — inline critical CSS and defer the rest to speed first paint"
+        if csp_allows_inline style; then
+          warn "$_nbc render-blocking stylesheet(s) — inline critical CSS and defer the rest to speed first paint"
+        elif [[ "$_nbc" -eq 1 ]]; then
+          info "1 same-origin stylesheet loads before first paint — fine here: your CSP blocks inline styles, which is worth more than inlining critical CSS (if you ever do, allow that <style> by its sha256 hash, not 'unsafe-inline')"
+        else
+          warn "$_nbc same-origin stylesheets each delay first paint — combine them into one file (your CSP blocks inline styles, so keep critical CSS external or allow it by its sha256 hash, not 'unsafe-inline')"
+        fi
       fi
     fi
   fi
   info "for real numbers (LCP/CLS/INP, payload size) run Lighthouse/PageSpeed on the live URL"
 else
   info "performance hints skipped (no HTML)"
+fi
+
+# --- Accessibility --------------------------------------------------------------------
+# 1.17.0 (#122): a page graded 98/100 while nine colour pairs failed WCAG AA, 25 links went nowhere and
+# an input had no label. a11y-check.py parses the HTML and applies the page's own CSS, so contrast is
+# measured on real text, not guessed from a palette. It prints "status<TAB>message" lines; each colour
+# pair that fails is its own FAIL, so a page with many unreadable bits can't average them away.
+sec "Accessibility"
+A11Y="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/a11y-check.py"
+if [[ -z "$HTML" ]]; then
+  info "accessibility checks skipped (no HTML)"
+elif ! command -v python3 >/dev/null 2>&1; then
+  info "accessibility not scored — it needs python3"
+elif [[ ! -f "$A11Y" ]]; then
+  info "accessibility not scored — a11y-check.py isn't beside this script"
+else
+  _a11y_args=(- --tsv)
+  for _c in ${CSSIN[@]+"${CSSIN[@]}"}; do _a11y_args+=(--css "$_c"); done
+  if [[ "$MODE" == dir ]]; then
+    _a11y_args[0]="$main_html"; _a11y_args+=(--root "$DIR")
+  elif [[ "$MODE" == url ]]; then
+    _a11y_args+=(--base "$URL" --fetch --timeout "$_probe_t")
+  elif [[ "$HTMLIN" != "-" ]]; then
+    _a11y_args[0]="$HTMLIN"                    # a file: stylesheets saved beside it are found too
+  fi
+  _a11y_out="$(printf '%s' "$HTML" | python3 "$A11Y" "${_a11y_args[@]}" 2>/dev/null || true)"
+  if [[ -z "$_a11y_out" ]]; then
+    info "accessibility not scored — a11y-check.py couldn't read this page (run it directly to see why)"
+  fi
+  while IFS=$'\t' read -r _st _msg; do
+    case "$_st" in
+      pass) ok "$_msg" ;;
+      warn) warn "$_msg" ;;
+      fail) bad "$_msg" ;;
+      info) info "$_msg" ;;
+    esac
+  done <<<"$_a11y_out"
 fi
 
 # --- Scorecard ------------------------------------------------------------------------
@@ -671,7 +748,7 @@ printf '  %-27s %6s  %5s  %s\n' "dimension" "weight" "score" "grade" >&"$RFD"
 # Initialize as empty-but-SET arrays: `declare -a` alone leaves them unset, and on a run where every
 # dimension scores, UNSCORED never gains an element — then `${#UNSCORED[@]}` under `set -u` errors
 # "UNSCORED: unbound variable" (bash 5.2, #90). The others always get elements, but same hygiene.
-declare -a OUT_SCORE=() OUT_GRADE=() OUT_WEIGHT=() UNSCORED=()
+declare -a OUT_SCORE=() OUT_GRADE=() OUT_WEIGHT=() UNSCORED=() FAILING=()
 tot_w=0; tot_ws=0; all_w=0
 for i in "${!SEC_NAME[@]}"; do
   sp=${SEC_P[i]}; sw=${SEC_W[i]}; sf=${SEC_F[i]}
@@ -686,6 +763,8 @@ for i in "${!SEC_NAME[@]}"; do
     printf '  %-27s %5s%%  %4s    %s\n' "${SEC_NAME[i]}" "$wt" "$score" "$g" >&"$RFD"
     tot_w=$(( tot_w + wt )); tot_ws=$(( tot_ws + score * wt ))
     OUT_SCORE+=("$score"); OUT_GRADE+=("$g")
+    # An F built only from WARNs isn't a failing dimension (one stylesheet warning makes Performance 50).
+    [[ "$g" == F && "$sf" -gt 0 ]] && FAILING+=("${SEC_NAME[i]}")
   else
     printf '  %-27s %5s%%  %4s    %s\n' "${SEC_NAME[i]}" "$wt" "n/a" "-" >&"$RFD"
     OUT_SCORE+=("null"); OUT_GRADE+=("-")
@@ -704,6 +783,11 @@ if [[ ${#UNSCORED[@]} -gt 0 && "$all_w" -gt 0 ]]; then
 fi
 printf '  %s\n' "-------------------------------------------------" >&"$RFD"
 printf '  %-27s %6s  %4s    \033[1m%s%s\033[0m\n' "Overall (weighted)" "" "$overall" "$ograde" "$STAR" >&"$RFD"
+# 1.17.0 (#122): a weighted average can bury a failing dimension — say so next to the grade.
+if [[ ${#FAILING[@]} -gt 0 && "$ograde" != F ]]; then
+  printf '  ! the average hides an F: %s — lead the report with that, not the overall grade\n' \
+    "$(printf '%s; ' "${FAILING[@]}" | sed 's/; $//')" >&"$RFD"
+fi
 if [[ -n "$STAR" ]]; then
   printf '  * computed over %d%% of weight; unscored: %s\n' "$COVERAGE" "$(printf '%s; ' "${UNSCORED[@]}" | sed 's/; $//')" >&"$RFD"
   if [[ "$MODE" != url ]]; then
@@ -718,6 +802,7 @@ printf 'site type/community, then turn the dimension grades into a prioritized r
 if [[ -n "$JSON" ]]; then
   REC="$REC" GP="$P" GW="$W" GF="$F" OVERALL="$overall" OGRADE="$ograde" \
   COVERAGE="$COVERAGE" UNSCORED_NAMES="$(printf '%s\n' "${UNSCORED[@]:-}")" \
+  FAILING_NAMES="$(printf '%s\n' "${FAILING[@]:-}")" \
   TARGET="$ROOT_DESC" MODE="$MODE" \
   NAMES="$(printf '%s\n' "${SEC_NAME[@]:-}")" \
   SCORES="$(printf '%s\n' "${OUT_SCORE[@]:-}")" \
@@ -752,7 +837,8 @@ obj = {
     "mode": os.environ.get("MODE",""),
     "overall": {"score": int(os.environ.get("OVERALL","0")), "grade": os.environ.get("OGRADE",""),
                 "coverage_weight_pct": int(os.environ.get("COVERAGE","100")),
-                "unscored": [n for n in os.environ.get("UNSCORED_NAMES","").split("\n") if n]},
+                "unscored": [n for n in os.environ.get("UNSCORED_NAMES","").split("\n") if n],
+                "failing": [n for n in os.environ.get("FAILING_NAMES","").split("\n") if n]},
     "tally": {"pass": int(os.environ.get("GP","0")), "warn": int(os.environ.get("GW","0")), "fail": int(os.environ.get("GF","0"))},
     "dimensions": dims,
 }

@@ -336,7 +336,9 @@ fi
 VBASCRIPT="plugins/video-bug-analyzer/skills/video-bug-analysis/scripts/extract-frames.sh"
 if [[ -f "$VBASCRIPT" ]]; then
   nb="$(mktemp -d)"; mkdir -p "$nb/bin"
-  for t in bash sh python3 grep sed awk cat head tail cut tr find mktemp uname printf env ls sort wc; do
+  # dirname matters: without it the script runs `cd ""`, which bash 5.3 (ubuntu-26.04 runners) treats as
+  # an error, so `set -e` ended the script before the message this checks for. Real PATHs have it.
+  for t in bash sh python3 grep sed awk cat head tail cut dirname tr find mktemp uname printf env ls sort wc; do
     _p="$(command -v "$t" 2>/dev/null)"; [[ -n "$_p" ]] && ln -sf "$_p" "$nb/bin/$t"
   done
   : > "$nb/clip.mp4"
@@ -359,7 +361,7 @@ SPY
      && [[ ! -s "$nb/invoked.log" ]]; then
     pass "extract-frames invokes no installer/downloader without an opt-in, and names the opt-in"
   else
-    fail "extract-frames ran an installer/downloader without consent ($(tr '\n' ';' < "$nb/invoked.log"))"
+    fail "extract-frames consent check: invoked [$(tr '\n' ';' < "$nb/invoked.log")], said: ${_noff:0:200}"
   fi
   # The opt-in must actually reach the package manager (proving the gate isn't just dead code).
   : > "$nb/invoked.log"
@@ -3074,6 +3076,28 @@ CURL
   rm -rf "$ev"
 else
   fail "evaluate-site.sh not found: $EVAL"
+fi
+
+# --- 11c. accessibility dimension (#122) -----------------------------------------------
+# a11y-check.py applies a page's own CSS to its HTML, so its tests are Python (tests/a11y/): the CSS
+# engine against answers recorded from a real Chromium, every rule, and evaluate-site.sh end to end.
+# Each test is one PASS/FAIL here; a crash or a short run can't read as green.
+section "accessibility dimension (#122)"
+if command -v python3 >/dev/null 2>&1; then
+  _ay_out="$(python3 tests/a11y/test_a11y.py --tsv 2>/tmp/a11y-tests.$$.err)"; _ay_rc=$?
+  _ay_n=0
+  while IFS=$'\t' read -r _ay_st _ay_name; do
+    [[ -n "$_ay_name" ]] || continue
+    _ay_n=$((_ay_n + 1))
+    if [[ "$_ay_st" == pass ]]; then pass "a11y $_ay_name"; else fail "a11y $_ay_name"; fi
+  done <<<"$_ay_out"
+  if [[ "$_ay_rc" -ne 0 || "$_ay_n" -lt 50 ]]; then
+    tail -40 "/tmp/a11y-tests.$$.err"
+    fail "accessibility tests: $_ay_n ran, exit $_ay_rc (details above)"
+  fi
+  rm -f "/tmp/a11y-tests.$$.err"
+else
+  skip "python3 not installed (accessibility tests)"
 fi
 
 # --- 12. ffmpeg static fallback wired -------------------------------------------------

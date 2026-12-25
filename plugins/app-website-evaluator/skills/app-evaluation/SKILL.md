@@ -39,10 +39,12 @@ S=${CLAUDE_PLUGIN_ROOT}/skills/app-evaluation/scripts/evaluate-site.sh
 "$S" --dir ./dist                       # a local BUILT/deployed dir (no network)
 curl -sSL https://example.com | "$S" --html -           # score pre-fetched HTML — no curl to origin
 "$S" --html page.html --headers resp-headers.txt        # …and score the live security headers too
+"$S" --html page.html --css site.css                    # …and measure text contrast with its CSS
 ```
 
 **Behind a sandbox egress proxy** (web/remote Claude Code) `--url` often 403s: fetch the page any
-other way and feed **`--html`** (+ **`--headers`** for the live header checks), or combine
+other way and feed **`--html`** (+ **`--headers`** for the live header checks, + **`--css`** for each
+stylesheet, or contrast can't be measured), or combine
 **`--url` with `--html`** so your HTML is scored while the origin probes still run. A local build
 served on `localhost` also works — plain-http/HSTS there are reported as INFO, not FAILs. Probe
 misses behind a filter downgrade to INFO automatically. Pairing rules and details: `--help`.
@@ -61,6 +63,14 @@ unassessed; `--json` for machine-readable). Formula and grade rubric: `reference
 sitemap, the `<head>`, and the repo if you have it — the score is the evidence base, your judgment
 (weighted by type/community) is the report.
 
+**Accessibility is measured, not eyeballed.** The checker applies the page's own CSS to its HTML and
+computes the contrast of real text on desktop, phone and dark-mode layouts, so quote its ratios and line
+numbers. Two honesty rules: a line saying contrast **can't be worked out** (text over a photo, a fixed
+header, a missing stylesheet) is a prompt to look, not a pass; and **"the average hides an F"** means lead
+the report with that dimension — a page people can't read isn't an A because its meta tags are perfect.
+For one page's findings with every location, run `a11y-check.py page.html --json` directly. A page built
+by script isn't scored: feed the rendered HTML, or run axe in a browser.
+
 ## 3. Evaluate across dimensions
 
 Start from the script's **per-dimension letter grade + score**, then adjust with judgment and the
@@ -77,7 +87,7 @@ scoring rubric are in **`reference.md`** — the dimensions:
 | **Brand assets / standards** | favicon set + `apple-touch-icon`, logo (incl. SVG), a clear **tagline**, consistent naming, `manifest.webmanifest`, 404 page |
 | **Security / hygiene** | HTTPS + HSTS, security headers (CSP, X-Content-Type-Options, Referrer-Policy), no secrets/source maps leaked, deps current, `security.txt` |
 | **Performance / load** | payload size, render-blocking JS/CSS, image format/sizing (AVIF/WebP, dimensions), caching/CDN, lazy-loading, Core Web Vitals |
-| **Accessibility** | `lang`, `viewport`, contrast, labels/alt, focus order, keyboard nav (a11y is also SEO + reach) |
+| **Accessibility** | text contrast (measured), names and labels, alt, dead links, headings, zoom — then by hand: keyboard order, focus, screen-reader sense (a11y is also SEO + reach) |
 | **Growth / community / PR** | analytics present, where this *type* is discovered, communities to join or submit to, easy PR/advertising wins (see reference.md) |
 
 ## 4. Report — standardized format (consistent every time)

@@ -75,6 +75,19 @@ community** (see SKILL.md §1) — these are defaults, not a one-size checklist.
 ### Accessibility (also reach + SEO)
 - `<html lang>`, responsive `viewport`, sufficient contrast, labels for inputs, `alt` for images,
   visible focus, keyboard operability, ARIA only where needed, reduced-motion respected.
+- **What the script measures** (`a11y-check.py`, WCAG 2.2 A/AA): **text contrast** — each piece of text
+  against what is painted behind it, after the cascade, custom properties, alpha and opacity, at desktop
+  and phone widths and in dark mode if the CSS has one (4.5:1; 3:1 for large text). **FAIL:** a colour pair
+  under the minimum (one FAIL per pair), missing `alt`, fields/buttons/links/iframes with no name, in-page
+  links to a missing `id`, blocked zoom, no `lang`, focusable controls inside `aria-hidden`. **WARN:**
+  `href="#"` stubs, placeholder-only labels, links marked by colour alone, `aria-label` that omits the
+  visible words, heading gaps, no `<main>`, removed focus outlines, endless animation with no
+  reduced-motion rule, sound on load, uncaptioned video, tables without headers, positive `tabindex`.
+- **What it can't, so check by hand:** anything it lists as "can't be worked out" (text over images,
+  gradients and layers), hover/focus colours, control borders (3:1, WCAG 1.4.11), Tab order, whether alt text
+  and labels make *sense*, and anything a script adds. For a rendered-page second opinion, run axe.
+- **Reading a contrast line:** `contrast 2.25:1, needs 4.5:1 — #faf8f3 on #e8936a, 3 places` is one design
+  decision, not three bugs — fix the token, not the elements.
 
 ## By-type community / submission directory
 
@@ -109,8 +122,12 @@ repeatable answer. Each check is **PASS (1.0) / WARN (0.5) / FAIL (0.0)**; **INF
 - **Dimension score** = `100 × (pass + 0.5·warn) / (scored checks)`, as a **letter grade**:
   **A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 60, F < 60**. A dimension with no scored checks shows `n/a`.
 - **Overall** = the **weight-averaged** dimension score. Default weights (sum 100):
-  SEO 20 · Security/hygiene 18 · Crawlability 15 · Brand assets 13 · Social 12 · Performance 12 ·
-  AI-readiness 10.
+  SEO 17 · Security/hygiene 15 · Accessibility 15 · Crawlability 13 · Brand assets 11 · Social 10 ·
+  Performance 10 · AI-readiness 9. (Before 1.17.0 there was no Accessibility score: the other seven
+  were scaled by 0.85 to make room, so scores aren't comparable across that line.)
+- **"The average hides an F."** A weighted average can bury a failing dimension, so when one grades F on a
+  real FAIL (not just warnings) the scorecard says so under the overall, and `--json` lists it in
+  `overall.failing`. Lead with that dimension.
 - **Coverage-honest star.** When a dimension can't be assessed it shows `n/a` and is **excluded** from
   the overall, which is then **starred** (`B*`) with the % of weight it was computed over and the
   unscored dimensions named — so a partial-coverage grade never reads like a full one. Live-only

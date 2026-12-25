@@ -28,7 +28,8 @@ All outbound requests are for the tool's stated job — none of them send your c
    GitHub to compare version numbers. It sends no data about you — just an anonymous GET, and only
    when you run that flag.
 3. **`app-website-evaluator --url <site>`.** Fetches the site **you specify** (plus its
-   `robots.txt` / `sitemap.xml` / `llms.txt` and response headers), the same as any HTTP client.
+   `robots.txt` / `sitemap.xml` / `llms.txt`, response headers, and the stylesheets the page links, so
+   text contrast can be measured), the same as any HTTP client.
    Use `--dir` for a fully offline audit.
 
 That's the complete list. Nothing else phones home.

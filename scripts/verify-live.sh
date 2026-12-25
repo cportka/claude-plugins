@@ -12,9 +12,10 @@
 #              marketplace, install every plugin, and check that (a) the installed version is the
 #              expected one, (b) the installed files are byte-identical to the expected tree, and
 #              (c) every shell script parses and each entrypoint's --help runs.
-#   3. COMMUNITY (informational; skip with --no-community) - whether anthropics/claude-plugins-
-#              community lists our plugins yet, and at which pinned commit. That catalog is synced
-#              nightly by Anthropic's review pipeline, so a lag of a day after a merge is normal.
+#   3. COMMUNITY (informational; skip with --no-community) - whether the old anthropics/claude-
+#              plugins-community catalog lists our plugins, and at which pinned commit. Anthropic has
+#              deprecated it: listings now live in the claude.ai directory, which has no public list to
+#              read, so check those at https://claude.ai/directory/manage.
 #
 # Usage:
 #   scripts/verify-live.sh                     # all three legs against origin/main
@@ -165,7 +166,7 @@ for p in sys.argv[2:]:
         s = ours[p]
         print(f"  info  {p}: listed (pinned {str(s.get('sha') or s.get('ref') or 'unpinned')[:12]})")
     else:
-        print(f"  info  {p}: not listed yet (approval pending, or the nightly sync hasn't run)")
+        print(f"  info  {p}: not in the old catalog (deprecated; see https://claude.ai/directory/manage)")
 print(f"  info  catalog has {len(data.get('plugins', []))} plugins; {len(ours)} from {os.environ['SLUG']}")
 PY
 else

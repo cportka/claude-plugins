@@ -2,29 +2,36 @@
 
 My own engineering contributions to the exciting and brand new field of cognitive instructions describing how to do a thing.
 
-> **Version:** 1.17.0 · **Site:** [cportka.github.io/claude-plugins](https://cportka.github.io/claude-plugins/) · **License:** [MIT](./LICENSE) · **Changelog:** [CHANGELOG.md](./CHANGELOG.md) · **Roadmap:** [IMPROVEMENTS.md](./IMPROVEMENTS.md) · **Maintainers:** [docs/HANDOFF.md](./docs/HANDOFF.md) · **Privacy:** [PRIVACY.md](./PRIVACY.md) · **Security:** [SECURITY.md](./SECURITY.md)
+> **Version:** 1.17.1 · **Site:** [cportka.github.io/claude-plugins](https://cportka.github.io/claude-plugins/) · **License:** [MIT](./LICENSE) · **Changelog:** [CHANGELOG.md](./CHANGELOG.md) · **Roadmap:** [IMPROVEMENTS.md](./IMPROVEMENTS.md) · **Maintainers:** [docs/HANDOFF.md](./docs/HANDOFF.md) · **Privacy:** [PRIVACY.md](./PRIVACY.md) · **Security:** [SECURITY.md](./SECURITY.md)
 
-The **`portka-tools`** [Claude Code](https://code.claude.com) plugin marketplace. Add it
-once; plugins then work in your local CLI and in ephemeral web sessions.
+The **`portka-tools`** [Claude Code](https://code.claude.com) plugin marketplace. Add it once on your
+computer, or to your claude.ai account to have it in every session you sign in to, web included.
 
 ## Plugins
 
 | Plugin | Version | What it does |
 | :-- | :-- | :-- |
-| [`video-bug-analyzer`](./plugins/video-bug-analyzer) | 1.16.1 | Analyze a screen recording — or reason over any clip's **look + motion**. Extract frames (contact sheet, scene cuts, per-timestamp zoom + before/after strips, ROI time-stack `--stack`, **deduped distinct poses + cadence `--unique`**) plus analysis modes: black-screen detection, ROI OCR, feature measurement, palettes (`--palette`, **`--palette --over-time`** for the colour *arc*), **`--loop-check`** (seamless-loop seam diff), cross-clip diff/compare, stutter / dropped-frame + freeze gaps (`--stutter`), **hang/loop detection (`--stall`)**, **blown-highlight + dropout (`--whiteout`)**, frame-pacing jitter (`--pacing`), motion, swirl-vs-suck flow (`--flow`), subject extent (`--occupancy`) & saturation timelines — with a coord-free **`--edge side:px`** crop for edge-clipping questions. Doubles as an art/colour-reference tool (GIF input works everywhere). Runs never overwrite a previous extraction; `--check-update` spots a stale install. |
-| [`repo-bootstrap`](./plugins/repo-bootstrap) | 1.16.1 | Onboard a repo to this marketplace — safely merge `.claude/settings.json` (+ optional CI), with `--list`/`--dry-run`/`--print-only` and a one-paste `/plugin` CLI fallback. With `--portka-standard`, install the **Portka contract**: describe a feature and it's understood Claude branches fresh from `main`, builds + tests, opens the PR, merges on CI green, and hands the link back (branch deletion = confirmation). Ships a version-stamped workflow `CLAUDE.md` (a SessionStart hook flags stale copies), a committed **`.claude/commit-identity`** applied to git config immediately at bootstrap and again each session, a permissions allowlist for the loop plus a deny list for what it forbids, an enforced SemVer sync bound to the repo's existing version + tests (native `node:test`/`unittest` for JS/Python), and the corrected stop-hook that ends squash-merge authorship false-flags. |
-| [`app-website-evaluator`](./plugins/app-website-evaluator) | 1.17.0 | Evaluate an app/website with a standardized, coverage-honest scorecard — each dimension 0–100 + letter grade, a weighted overall that's **starred** when unassessed weight is excluded, and optional `--json`. Scores a live `--url`, a local `--dir` build, or **pre-fetched `--html`** (a file or stdin, optionally `--headers`) so an agent behind a sandbox egress proxy still gets the full scorecard without curl reaching the origin. Security now credits **source-visible controls** a static host can ship (a `<meta>` CSP, `security.txt`, zero third-party `<script>` origins). AI-readiness parse-validates JSON-LD and credits rich schema types. **Accessibility** is scored from source: it applies the page's own CSS to its HTML and measures the contrast of real text (light, dark and phone layouts), plus labels, alt text, dead links, headings and zoom — and says "can't tell" where text sits over a photo. Covers SEO, crawlability, AI-readiness, social/sharing, security, performance, and growth — tailored to the site's type and community. |
-| [`tab-chord-formatter`](./plugins/tab-chord-formatter) | 1.13.0 | Format a messy guitar tab/chord sheet into a clean, readable layout for screen, or render a consistent monospace **PDF songbook** (one or many songs, a target songs-per-page) — standardized `[Section]` labels, chords aligned over the right lyrics, a tidy metadata header, and well-formed 6-line ASCII tab blocks. |
+| [`video-bug-analyzer`](./plugins/video-bug-analyzer) | 1.17.1 | Analyze a screen recording — or reason over any clip's **look + motion**. Extract frames (contact sheet, scene cuts, per-timestamp zoom + before/after strips, ROI time-stack `--stack`, **deduped distinct poses + cadence `--unique`**) plus analysis modes: black-screen detection, ROI OCR, feature measurement, palettes (`--palette`, **`--palette --over-time`** for the colour *arc*), **`--loop-check`** (seamless-loop seam diff), cross-clip diff/compare, stutter / dropped-frame + freeze gaps (`--stutter`), **hang/loop detection (`--stall`)**, **blown-highlight + dropout (`--whiteout`)**, frame-pacing jitter (`--pacing`), motion, swirl-vs-suck flow (`--flow`), subject extent (`--occupancy`) & saturation timelines — with a coord-free **`--edge side:px`** crop for edge-clipping questions. Doubles as an art/colour-reference tool (GIF input works everywhere). Runs never overwrite a previous extraction; `--check-update` spots a stale install. |
+| [`repo-bootstrap`](./plugins/repo-bootstrap) | 1.17.1 | Onboard a repo to this marketplace — safely merge `.claude/settings.json` (+ optional CI), with `--list`/`--dry-run`/`--print-only` and a one-paste `/plugin` CLI fallback. With `--portka-standard`, install the **Portka contract**: describe a feature and it's understood Claude branches fresh from `main`, builds + tests, opens the PR, merges on CI green, and hands the link back (branch deletion = confirmation). Ships a version-stamped workflow `CLAUDE.md` (a SessionStart hook flags stale copies), a committed **`.claude/commit-identity`** applied to git config immediately at bootstrap and again each session, a permissions allowlist for the loop plus a deny list for what it forbids, an enforced SemVer sync bound to the repo's existing version + tests (native `node:test`/`unittest` for JS/Python), and the corrected stop-hook that ends squash-merge authorship false-flags. |
+| [`app-website-evaluator`](./plugins/app-website-evaluator) | 1.17.1 | Evaluate an app/website with a standardized, coverage-honest scorecard — each dimension 0–100 + letter grade, a weighted overall that's **starred** when unassessed weight is excluded, and optional `--json`. Scores a live `--url`, a local `--dir` build, or **pre-fetched `--html`** (a file or stdin, optionally `--headers`) so an agent behind a sandbox egress proxy still gets the full scorecard without curl reaching the origin. Security now credits **source-visible controls** a static host can ship (a `<meta>` CSP, `security.txt`, zero third-party `<script>` origins). AI-readiness parse-validates JSON-LD and credits rich schema types. **Accessibility** is scored from source: it applies the page's own CSS to its HTML and measures the contrast of real text (light, dark and phone layouts), plus labels, alt text, dead links, headings and zoom — and says "can't tell" where text sits over a photo. Covers SEO, crawlability, AI-readiness, social/sharing, security, performance, and growth — tailored to the site's type and community. |
+| [`tab-chord-formatter`](./plugins/tab-chord-formatter) | 1.17.1 | Format a messy guitar tab/chord sheet into a clean, readable layout for screen, or render a consistent monospace **PDF songbook** (one or many songs, a target songs-per-page) — standardized `[Section]` labels, chords aligned over the right lyrics, a tidy metadata header, and well-formed 6-line ASCII tab blocks. |
 
 ## Add a plugin
 
 You never copy plugin code into your repo — only a marketplace reference.
 
-- **All local repos (CLI):** `/plugin marketplace add cportka/claude-plugins`, then
-  `/plugin install video-bug-analyzer@portka-tools` (or any `<name>@portka-tools`). Persists in `~/.claude`.
-- **A specific repo / web session:** commit `.claude/settings.json` (below). Web containers
-  start fresh each session, so this committed file is what loads the plugin. Let
-  `repo-bootstrap` write it, or add it by hand.
+- **On your computer:** `/plugin install video-bug-analyzer --marketplace cportka/claude-plugins` (or any
+  plugin above) adds the marketplace and installs it for all your local repos. Before Claude Code
+  2.1.275 that takes two steps: `/plugin marketplace add cportka/claude-plugins`, then
+  `/plugin install video-bug-analyzer@portka-tools`.
+- **Everywhere you're signed in, web sessions included:** on claude.ai, open **Plugins → Add → Add
+  marketplace** and enter `cportka/claude-plugins`, then add the plugins you want. Turn on **Sync
+  automatically** to get new versions.
+- **For everyone who works in a repo:** commit `.claude/settings.json` (below). Let `repo-bootstrap` write
+  it, or add it by hand. Each person also runs `claude plugin install <name>@portka-tools --scope project`
+  once. Web sessions on claude.ai/code
+  [skip a marketplace that a repo names](https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup),
+  so there use the claude.ai step above.
 
 ```json
 {
@@ -149,12 +156,19 @@ run when available, else `SKIP`. Powers the [`validate`](./.github/workflows/val
 
 Plugins are pinned by `version`, so after a new release you need to pull it in:
 
-- **Per plugin:** `claude plugin update <name>@portka-tools`, then `/reload-plugins` (or start a
-  new session). This is the **reliable** path — use it when a fix has shipped.
-- **Auto-update (per marketplace):** toggle it in `/plugin` → *Marketplaces* → `portka-tools` →
-  *Enable auto-update*, or have `repo-bootstrap` write it with `--auto-update`. **Caveat:** as of
-  mid-2026, auto-update on a *third-party* marketplace is reported to refresh the catalog but
-  **not re-install plugin code** ([anthropics/claude-code#61854](https://github.com/anthropics/claude-code/issues/61854)) — so `claude plugin update` is still the dependable move.
+- **All of them:** `/plugin` → *Marketplaces* → `portka-tools` → **Update marketplace**. It refreshes the
+  list and updates every plugin you installed from it. (`claude plugin marketplace update` in a shell
+  only refreshes the list.)
+- **One plugin, from a shell:** `claude plugin update <name>@portka-tools`, then `/reload-plugins` or a
+  new session. This is the **reliable** path — use it when a fix has shipped.
+- **On claude.ai:** open the marketplace under **Plugins** and select **Check for updates**, or leave
+  **Sync automatically** on.
+- **By itself, on your computer:** turn on auto-update in `/plugin` → *Marketplaces* → `portka-tools`, or
+  have `repo-bootstrap` write it with `--auto-update`. It's off by default for marketplaces that aren't
+  Anthropic's. [The docs](https://code.claude.com/docs/en/plugins/loading#when-auto-update-runs) say it
+  updates the installed plugins too; in mid-2026 it was reported to refresh only the list
+  ([#61854](https://github.com/anthropics/claude-code/issues/61854)), so check the version if a fix
+  seems missing.
 - **For a whole repo/team:** commit a project-scope `.claude/settings.json` (let `repo-bootstrap`
   write it, optionally `--auto-update`) so collaborators pick up the marketplace.
 - **Kill switches:** `DISABLE_AUTOUPDATER` (disable all auto-update); `FORCE_AUTOUPDATE_PLUGINS=1`

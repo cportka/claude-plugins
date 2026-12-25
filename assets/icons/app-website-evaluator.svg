@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><!-- a page and its scores, with the low one marked -->
+  <rect width="1024" height="1024" fill="#0b6156"/>
+  <rect x="160" y="208" width="704" height="608" rx="56" fill="#effbf7"/>
+  <path d="M160 340V264a56 56 0 0 1 56-56h592a56 56 0 0 1 56 56v76z" fill="#7fcdbb"/>
+  <g stroke-width="68" stroke-linecap="round" fill="none">
+    <path d="M272 440H748" stroke="#0b6156"/><path d="M272 578H420" stroke="#f5a400"/><path d="M272 716H652" stroke="#0b6156"/>
+  </g>
+</svg>

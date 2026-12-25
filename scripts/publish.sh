@@ -4,7 +4,7 @@
 #
 # It DOES the steps that have a real API (validate, GitHub topics, description, homepage, Pages, and
 # - behind --release - a GitHub Release), and it PRINTS an exact, verified checklist for the steps
-# that need a human web/OAuth action (the Anthropic community-marketplace submission, the social
+# that need a human web/OAuth action (the Anthropic directory submission, the social
 # preview image, the awesome-list issue form, and the announcement channels). Everything here is
 # grounded in docs/DISTRIBUTION.md, which carries the source links and confidence notes.
 #
@@ -284,14 +284,16 @@ print("  (these power the in-client Discover search + aggregator cards; add on a
 PY
 fi
 
-# --- 7. community-marketplace landing check -----------------------------------------------------
-step "7. Check whether your plugins have landed in the Anthropic community catalog"
+# --- 7. old community catalog -------------------------------------------------------------------
+# Anthropic deprecated this catalog in favour of the claude.ai directory (1.17.1). The directory has no
+# public list to read from here, so this only reports what the old one still holds.
+step "7. Check Anthropic's old community catalog (deprecated; new listings are in section 8)"
 _cat="https://raw.githubusercontent.com/anthropics/claude-plugins-community/main/.claude-plugin/marketplace.json"
 if [[ ${#PLUGINS[@]} -gt 0 ]] && command -v curl >/dev/null 2>&1; then
   _catjson="$(curl -fsSL --max-time 15 "$_cat" 2>/dev/null || true)"
   if [[ -n "$_catjson" ]]; then
     for _p in "${PLUGINS[@]}"; do
-      if grep -q "\"${_p}\"" <<<"$_catjson"; then note "listed: ${_p} [ok]"; else note "not yet listed: ${_p} (submit + wait for the nightly sync - see section 8)"; fi
+      if grep -q "\"${_p}\"" <<<"$_catjson"; then note "listed: ${_p} [ok]"; else note "not in it: ${_p}"; fi
     done
   else
     note "could not fetch the community catalog (offline?) - check manually: ${_cat}"
@@ -302,10 +304,10 @@ fi
 
 # --- 8. manual checklist (human web / OAuth - verified URLs) ------------------------------------
 step "8. MANUAL steps (no API - do these in a browser; verified in docs/DISTRIBUTION.md)"
-bold "  Primary - get into the client where users browse:"
-todo "Submit each plugin to the Anthropic COMMUNITY marketplace: https://clau.de/plugin-directory-submission"
-note "     (individual authors: https://platform.claude.com/plugins/submit)"
-note "     After approval it syncs nightly; users install with: /plugin install <name>@claude-community"
+bold "  Primary - get into the directory people browse in Claude:"
+todo "Submit each plugin to Anthropic's directory: https://claude.ai/directory/manage (steps: RELEASING.md section 5)"
+note "     First run scripts/directory-check.py, and clear anything sent through the old form:"
+note "     https://platform.claude.com/plugins/submissions"
 todo "Upload a 1280x640 social-preview PNG: repo Settings -> General -> Social preview -> Edit"
 bold "  Directories (developers browse these; some crawl GitHub daily):"
 todo "awesome-claude-code (issue form, NOT a PR): https://github.com/hesreallyhim/awesome-claude-code/issues/new?template=recommend-resource.yml"

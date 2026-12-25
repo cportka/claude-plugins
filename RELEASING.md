@@ -26,9 +26,8 @@ there's no MCP tool for repo settings / external submissions) — they're for a 
 6. **Verify the live sync — every merge that bumps a plugin.** `main` *is* the published
    marketplace, so the merge is the sync; check it actually landed: `scripts/verify-live.sh`. It
    confirms the raw files GitHub serves, does a clean `claude plugin install` of every plugin in a
-   throwaway HOME (expected version, byte-identical files, scripts parse and `--help` runs), and
-   reports whether `anthropics/claude-plugins-community` lists us yet (informational — that
-   catalog syncs nightly from Anthropic's review pipeline). Report the result with the PR link.
+   throwaway HOME (expected version, byte-identical files, scripts parse and `--help` runs). Report
+   the result with the PR link.
 
 ### Versioning model (the single source of truth)
 
@@ -78,25 +77,39 @@ Boosts discoverability (Settings / the repo sidebar):
 - **Topics:** `claude-code`, `claude-plugin`, `claude-code-plugin`, `marketplace`, `ffmpeg`,
   `video`, `debugging`, `seo`, `audit`, `website`.
 
-## 5. Submit to the Anthropic community marketplace **(manual)**
+## 5. List the plugins in Anthropic's directory **(manual)**
 
-Get the plugins listed where Claude Code users browse:
-1. Read the current submission process at **https://code.claude.com/docs** (plugins /
-   marketplaces section) — it has evolved, so follow the live docs rather than a cached process.
-2. Submit **via the form only** (platform.claude.com → plugins → submit): one submission per
-   PLUGIN, with the "Link to plugin" being the subdirectory URL
-   `github.com/cportka/claude-plugins/tree/main/plugins/<name>`. Do NOT open a PR/issue on
-   `anthropics/claude-plugins-community` — it's a read-only mirror that auto-closes PRs. Once
-   approved, the catalog pins a commit SHA but re-syncs from `main` nightly, so later releases
-   flow out on their own. (All four plugins were submitted 2026-07; check status on the platform.)
-3. After listing, verify a clean install end-to-end (`scripts/verify-live.sh` automates this and
-   checks the community catalog's entry too):
-   ```
-   /plugin marketplace add cportka/claude-plugins
-   /plugin install video-bug-analyzer@portka-tools
-   /plugin install app-website-evaluator@portka-tools
-   /plugin install repo-bootstrap@portka-tools
-   ```
+The directory is what people browse under **Plugins** in Claude. A plugin they add there also loads in
+their Claude Code sessions. In September 2026 a developer portal replaced the old Console form, and the
+`claude-community` catalog that form fed is
+[deprecated](https://code.claude.com/docs/en/plugins/anthropic-marketplaces#add-the-community-marketplace).
+All four plugins went in through that form in July 2026 and were never listed, so they need moving.
+(Read 2026-12-25; follow the [live docs](https://claude.com/docs/plugins/submit) if they differ.)
+
+1. **Check:** `python3 scripts/directory-check.py`. Every plugin should say "ready to submit". CI runs it
+   too.
+2. **Clear the old submissions:** open <https://platform.claude.com/plugins/submissions>.
+   - A submission with a **Withdraw** button: select it, then submit again as in step 3.
+   - One without: email `directory@anthropic.com` and ask them to move it. Don't start a new one; the
+     portal refuses it with "Already submitted by another organization".
+3. **Submit each plugin** at <https://claude.ai/directory/manage>. It needs a paid plan, and your GitHub
+   account connected on claude.ai with push access to this repo.
+   - **Submit new → Plugin bundle.** Repository `cportka/claude-plugins`, plugin path `plugins/<name>`,
+     branch empty. Select **Validate**.
+   - **Blocking** findings have to be fixed first. **Policy hold** means a person will read that part;
+     expect it on `video-bug-analyzer` and `repo-bootstrap`, for their session-start scripts.
+   - **Listing details** come from `plugin.json` and the plugin's README. **Data handling:** see
+     [PRIVACY.md](./PRIVACY.md). **Compliance:** your contact email and four acknowledgements.
+   - Keep **GitHub push webhook**, then **Submit for review**.
+4. **Publish:** when a version passes, select **Publish** on the plugin's page. By default an Anthropic
+   reviewer then puts it live, every version. The **Auto-publish** row on the **Overview** tab says if later
+   versions can go live by themselves. Either way, the directory finds and scans merges to `main` on its own.
+
+**Icons** are read only the first time a plugin is saved or submitted. They're
+`plugins/<name>/.claude-plugin/icon.png` (1024 px), drawn from `assets/icons/<name>.svg`; change them
+before submitting.
+
+Then check that what's on `main` is what people get: `scripts/verify-live.sh`.
 
 ## 5b. Submit to community directories (e.g. buildwithclaude) **(manual)**
 

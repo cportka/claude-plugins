@@ -1,6 +1,6 @@
 {
   "name": "app-website-evaluator",
-  "version": "1.17.0",
+  "version": "1.17.1",
   "description": "Audit an app or website into a standardized, coverage-honest scorecard (per-dimension 0-100 + letter grade, weighted overall, --json) from a live --url, a local --dir build, or pre-fetched --html \u2014 accessibility (text contrast computed from the page's own CSS, labels, dead links), SEO, crawlability, AI-readiness, social, security, performance, growth.",
   "author": {
     "name": "Chris Portka"

@@ -5,6 +5,46 @@ All notable changes to this repository are documented here. The format is based 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Every pull request bumps the
 version and adds an entry below.
 
+## [1.17.1] - 2026-12-25
+
+Getting the plugins listed, and two wrong promises corrected. The form these plugins were submitted through
+in July has been replaced by a developer portal that checks each plugin's folder on its own, and it would
+have blocked all four for having no README there. **All four plugins → 1.17.1.** PATCH: apart from what
+`bootstrap-repo.sh` prints when it finishes, no plugin does anything differently.
+
+> Includes 1.17.0, the accessibility score in `app-website-evaluator`, which wasn't released on its own.
+
+### Added (all four plugins → 1.17.1)
+- **A README in each plugin's folder:** what it does, how to install and try it, what it needs, and
+  everything it runs, writes and sends. Anthropic's directory shows it as the listing's description, and
+  everyone who installs the plugin now gets it too.
+- **An icon each** (`.claude-plugin/icon.png`, drawn from `assets/icons/*.svg`). The portal only reads it the
+  first time a plugin is saved or submitted.
+- **`scripts/directory-check.py`**, which the suite runs: the portal's own rules for each plugin folder, and
+  what it will pass to a reviewer. `claude plugin validate` doesn't cover those.
+
+### Fixed
+- **Web sessions (repo-bootstrap → 1.17.1).** The plugin, the README, the site and INTEGRATE.md all said a
+  committed `.claude/settings.json` loads plugins in claude.ai/code sessions. Those sessions skip a
+  marketplace that a repo names, because adding one takes a trust prompt they never show, and they ignore a
+  repo's allow rules for the same reason. Every place now gives the step that works, adding the marketplace to
+  your claude.ai account, and `bootstrap-repo.sh` says so when it finishes.
+- **Submitting.** RELEASING.md §5, DISTRIBUTION.md, `publish.sh` and `verify-live.sh` described the retired
+  form and a catalog Anthropic has since deprecated. RELEASING.md now covers the portal, and how to move
+  the July submissions to it.
+- **PRIVACY.md** said `video-bug-analyzer` may install ffmpeg by itself. Since 1.15.0 it does that only when
+  you opt in. The page also says now that frames Claude opens become part of the conversation.
+- **Updating.** The README leads with the one step that updates every plugin, **Update marketplace**. It no
+  longer says that auto-update can't install new versions, since the docs now say it does.
+- INTEGRATE.md no longer says the session-start hook installs ffmpeg.
+
+### Verification
+- `claude plugin validate --strict` passes on all four folders, with nothing left to report.
+- The new check catches each of 18 ways to break a folder, one at a time, and passes an untouched copy.
+- What each README says a plugin writes and sends was checked against its scripts, and for `repo-bootstrap`
+  against real runs in empty folders.
+- Not checked: the portal's own Validate button, which needs the owner's account.
+
 ## [1.17.0] - 2026-12-24
 
 **`app-website-evaluator` scores accessibility** — the biggest gap in #122, where a page graded 98/100
@@ -1992,6 +2032,7 @@ Polish only — no behavior changes.
 - `validate` GitHub Actions workflow that runs the test runner with `ffmpeg` and
   `shellcheck` installed.
 
+[1.17.1]: https://github.com/cportka/claude-plugins/releases/tag/v1.17.1
 [1.17.0]: https://github.com/cportka/claude-plugins/releases/tag/v1.17.0
 [1.16.1]: https://github.com/cportka/claude-plugins/releases/tag/v1.16.1
 [1.16.0]: https://github.com/cportka/claude-plugins/releases/tag/v1.16.0

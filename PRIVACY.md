@@ -4,7 +4,7 @@
 locally on your machine (or inside your Claude Code sandbox). There is no telemetry, no analytics,
 no accounts, no cookies, and no tracking.**
 
-_Last updated: 2026-07-05._
+_Last updated: 2026-12-25._
 
 ## What happens to your content
 
@@ -15,15 +15,17 @@ The plugins process your files **in place** and never upload them:
 - **tab-chord-formatter** formats text locally; the PDF is rendered by a local headless Chromium.
 - **repo-bootstrap** only reads and writes files in the repo you point it at.
 
-Your videos, screenshots, tab sheets, site builds, and their extracted results stay on your device.
+The plugins send your videos, screenshots, tab sheets, site builds and results nowhere. What Claude
+opens, such as an extracted frame, becomes part of your conversation, like anything you share with it.
 
 ## The only times anything talks to the network
 
 All outbound requests are for the tool's stated job — none of them send your content anywhere:
 
-1. **Installing `ffmpeg` (optional).** If `ffmpeg` is missing, `video-bug-analyzer` may download it
-   from your OS package manager (apt/Homebrew) or a public static build on GitHub — only when it's
-   absent and your environment permits it. You can skip this by installing `ffmpeg` yourself.
+1. **Installing `ffmpeg`, only if you ask it to.** If `ffmpeg` is missing, `video-bug-analyzer` says so
+   and stops. Setting `VBA_ALLOW_INSTALL=1` lets it use your OS package manager (apt/Homebrew), and
+   `VBA_ALLOW_DOWNLOAD=1` lets it download a public static build and check its checksum. Without one of
+   those it downloads nothing.
 2. **`--check-update` (video-bug-analyzer).** Fetches the marketplace's public `plugin.json` from
    GitHub to compare version numbers. It sends no data about you — just an anonymous GET, and only
    when you run that flag.

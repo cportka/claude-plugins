@@ -375,22 +375,46 @@ class CommandLine(unittest.TestCase):
         self.assertEqual(got.returncode, 0, got.stderr)
         self.assertIn("fail\t1 link points to a #section", got.stdout.decode("utf-8"))
 
+    def fetched(self, base, hrefs, answers=None, names=None):
+        """Which URLs curl_loader really asks for, with curl and DNS both faked."""
+        calls = []
+
+        def curl(cmd, **kw):
+            calls.append(cmd[-1])
+            status, onward = (answers or {}).get(cmd[-1], (200, ""))
+            return subprocess.CompletedProcess(cmd, 0, b"p{}", ("\n%s %s" % (status, onward)).encode())
+
+        def dns(host, port):
+            return [(2, 1, 6, "", ((names or {}).get(host, "93.184.216.34"), 0))]
+        real = a11y.subprocess.run, a11y.socket.getaddrinfo
+        a11y.subprocess.run, a11y.socket.getaddrinfo = curl, dns
+        try:
+            load = a11y.curl_loader(base, 5)
+            results = [load(h, "") for h in hrefs]
+        finally:
+            a11y.subprocess.run, a11y.socket.getaddrinfo = real
+        return calls, results
+
     def test_a_page_cannot_send_it_to_private_addresses(self):
         for host in ("localhost", "127.0.0.1", "169.254.169.254", "10.0.0.8", "192.168.1.1", "[::1]", "fe80::1", "router", "nas.local",
                      "db.internal", "2130706433", "0x7f000001", "127.1", ""):
-            self.assertTrue(a11y.private_host(host), host)
+            self.assertTrue(a11y.private_host(host, resolve=False), host)
         for host in ("example.com", "cdn.jsdelivr.net", "8.8.8.8", "2606:4700::1111"):
-            self.assertFalse(a11y.private_host(host), host)
-        calls = []
-        real, a11y.subprocess.run = a11y.subprocess.run, lambda cmd, **kw: calls.append(cmd[-1]) or subprocess.CompletedProcess(cmd, 0, b"p{}")
-        try:
-            load = a11y.curl_loader("https://site.example/a/", 5)
-            for href in ("http://169.254.169.254/latest", "//localhost:8080/x.css", "file:///etc/passwd", "s.css", "https://cdn.example/x.css"):
-                load(href, "")
-            a11y.curl_loader("http://localhost:3000/", 5)("/s.css", "")          # auditing your own dev server is fine
-        finally:
-            a11y.subprocess.run = real
-        self.assertEqual(calls, ["https://site.example/a/s.css", "https://cdn.example/x.css", "http://localhost:3000/s.css"])
+            self.assertFalse(a11y.private_host(host, resolve=False), host)
+        calls, _ = self.fetched("https://site.example/a/", ["http://169.254.169.254/latest", "//localhost:8080/x.css", "file:///etc/passwd",
+                                                            "s.css", "https://cdn.example/x.css"])
+        self.assertEqual(calls, ["https://site.example/a/s.css", "https://cdn.example/x.css"])
+        # Auditing your own dev server is fine: its own host is always allowed.
+        self.assertEqual(self.fetched("http://localhost:3000/", ["/s.css"])[0], ["http://localhost:3000/s.css"])
+
+    def test_nor_by_a_redirect_or_a_name_that_resolves_to_one(self):
+        hop = {"https://cdn.example/a.css": (302, "http://169.254.169.254/latest"), "https://cdn.example/b.css": (301, "https://cdn.example/c.css"),
+               "https://cdn.example/loop.css": (302, "https://cdn.example/loop.css")}
+        calls, got = self.fetched("https://site.example/", ["https://cdn.example/a.css", "https://cdn.example/b.css"], hop)
+        self.assertEqual(calls, ["https://cdn.example/a.css", "https://cdn.example/b.css", "https://cdn.example/c.css"])
+        self.assertEqual(got, [None, ("p{}", "https://cdn.example/c.css")])
+        self.assertEqual(len(self.fetched("https://site.example/", ["https://cdn.example/loop.css"], hop)[0]), 5)
+        self.assertEqual(self.fetched("https://site.example/", ["https://sneaky.example/x.css"], names={"sneaky.example": "10.0.0.5"})[0], [])
 
     def test_files_outside_the_site_are_not_read(self):
         with tempfile.TemporaryDirectory() as d:

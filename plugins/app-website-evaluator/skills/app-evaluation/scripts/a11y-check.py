@@ -36,6 +36,7 @@ import math
 import os
 import re
 import signal
+import socket
 import subprocess
 import sys
 import urllib.parse
@@ -2257,8 +2258,9 @@ def disk_loader(folder, root):
     return load
 
 
-def private_host(host):
-    """Loopback, link-local and other addresses that only mean something on this machine's own network."""
+def private_host(host, resolve=True):
+    """Loopback, link-local and other addresses that only mean something on this machine's own network -
+    written out, spelled oddly (2130706433), or hidden behind an ordinary-looking name."""
     host = (host or "").strip("[]").rstrip(".").lower()
     if not host or host == "localhost" or "." not in host and ":" not in host \
             or host.endswith((".localhost", ".local", ".internal", ".lan", ".home.arpa")):
@@ -2266,28 +2268,49 @@ def private_host(host):
     try:
         return not ipaddress.ip_address(host).is_global
     except ValueError:
-        return bool(re.match(r"^[\d.]+$|^0x", host))           # odd spellings of an IPv4 address
+        if re.match(r"^[\d.]+$|^0x", host):
+            return True
+    if not resolve:
+        return False
+    try:
+        found = {info[4][0].split("%")[0] for info in socket.getaddrinfo(host, None)}
+    except (OSError, UnicodeError):
+        return False                            # no DNS here (a proxy resolves names); curl will sort it out
+    return any(not ipaddress.ip_address(a).is_global for a in found)
 
 
 def curl_loader(base_url, timeout, limit=20):
-    """Read stylesheets over http(s), like a browser would - but a public page can't send us to a private address."""
+    """Read stylesheets over http(s), like a browser would - but a public page can't send us to a private
+    address, directly or by redirect, so each hop is checked before it is followed."""
     count, home = [0], urllib.parse.urlsplit(base_url).hostname
+
+    def allowed(url):
+        host = urllib.parse.urlsplit(url).hostname
+        return bool(re.match(r"^https?://", url, re.I)) and (host == home or not private_host(host))
 
     def load(href, base):
         url = urllib.parse.urljoin(base or base_url, href)
-        host = urllib.parse.urlsplit(url).hostname
-        if not re.match(r"^https?://", url, re.I) or count[0] >= limit or (host != home and private_host(host)):
+        if count[0] >= limit:
             return None
         count[0] += 1
-        try:
-            got = subprocess.run(["curl", "-fsSL", "--proto", "=http,https", "--proto-redir", "=http,https",
-                                  "--max-time", str(timeout), "--max-filesize", "4000000", "-A",
-                                  "Mozilla/5.0 (compatible; portka-app-evaluator/1.0)", url],
-                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=timeout + 5)
-        except (OSError, subprocess.SubprocessError):
-            return None
-        text = got.stdout.decode("utf-8", "replace")
-        return (text, url) if got.returncode == 0 and text.strip() and text.lstrip()[:1] != "<" else None
+        for _ in range(5):
+            if not allowed(url):
+                return None
+            try:
+                got = subprocess.run(["curl", "-sS", "--proto", "=http,https", "--max-time", str(timeout),
+                                      "--max-filesize", "4000000", "-A", "Mozilla/5.0 (compatible; portka-app-evaluator/1.0)",
+                                      "-w", "%{stderr}\n%{http_code} %{redirect_url}", url],
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout + 5)
+            except (OSError, subprocess.SubprocessError):
+                return None
+            code, _, onward = got.stderr.decode("utf-8", "replace").strip().rpartition("\n")[2].partition(" ")
+            if code in ("301", "302", "303", "307", "308") and onward:
+                url = onward
+                continue
+            text = got.stdout.decode("utf-8", "replace")
+            fine = got.returncode == 0 and (code == "200" or not code.isdigit())
+            return (text, url) if fine and text.strip() and text.lstrip()[:1] != "<" else None
+        return None
     return load
 
 

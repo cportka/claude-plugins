@@ -42,11 +42,16 @@ with nine colour pairs under WCAG AA, 25 links to nowhere and an unlabelled fiel
 - The marketplace page passes its own new check: readable code comments, a `<main>`, underlined links.
 
 ### Verification
-- Computed styles match Chromium's for every element of 21 live sites, plus Bootstrap 5, Tailwind 4 and
-  Pico pages (about 45,000 values). Where the script settles on a solid background colour, it matched the
-  painted pixels in all 1,609 cases. Against axe-core 4.14 on the same pages it found every failing
-  colour pair but one, which sits at 4.49:1.
-- 57 tests, plus 44 deliberate breakages of the new code, all caught.
+- **Styles, against Chromium 159:** 41,256 computed values across 21 live sites, no differences. On four
+  test pages (Bootstrap 5, Tailwind 4, Pico, and one of awkward CSS), 11,444 values with 6 differences,
+  all deliberate: Bootstrap tints striped rows with a shadow, which the script counts as background.
+- **Backgrounds, against the painted pixels:** solid colours matched in 1,609 of 1,609 cases, gradients in
+  114 of 115 (a neighbour's drop shadow darkened the other). It declined to say for 224 more.
+- **Verdicts, against axe-core 4.14:** it found 152 of axe's 153 failing colour pairs (desktop, phone and
+  dark layouts counted separately); the other sits at 4.49:1. It also reports pairs axe leaves "incomplete", such as text the same colour as its background.
+- 58 tests. 44 deliberate breakages of the new code are all caught (7 slipped past the first version of
+  the tests, which gained cases for them).
+- Not checked: real assistive technology, and sites outside this sample.
 
 ## [1.16.1] - 2026-10-15
 
